@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURU Mon Copilote — Mockups & Decision Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root {
+  --auru-primary: #3A7BD5;
+  --auru-primary-hover: #2E6BC0;
+  --auru-primary-light: rgba(58, 123, 213, 0.08);
+  --auru-black: #1D1D1F;
+  --auru-gray-700: #86868B;
+  --auru-gray-500: #AEAEB2;
+  --auru-gray-200: rgba(0, 0, 0, 0.08);
+  --auru-gray-100: #F8F9FA;
+  --auru-gray-50: #FAFBFC;
+  --auru-white: #FFFFFF;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Inter, -apple-system, "system-ui", sans-serif;
+  background: linear-gradient(180deg, #F4F4F5 0%, #EDEEF0 100%);
+  color: var(--auru-black);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auru-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 7px 12px;
+  background: var(--auru-black);
+  color: var(--auru-white);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.auru-chip svg { width: 13px; height: 13px; }
+.topbar-meta {
+  font-size: 12px;
+  color: var(--auru-gray-500);
+}
+.hero {
+  max-width: 980px;
+  margin: 32px auto 0;
+  padding: 48px 40px 24px;
+  text-align: center;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero-eyebrow svg { width: 13px; height: 13px; }
+.hero h1 {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 16px;
+  color: var(--auru-black);
+}
+.hero p {
+  font-size: 17px;
+  color: var(--auru-gray-700);
+  max-width: 640px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+.hero-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  background: var(--auru-white);
+  color: var(--auru-gray-700);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.hero-badge svg { width: 12px; height: 12px; color: var(--auru-primary); }
+
+.cards {
+  max-width: 1080px;
+  margin: 40px auto 24px;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.card {
+  background: var(--auru-white);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 20px;
+  padding: 28px 28px 24px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--auru-primary);
+}
+.card.primary {
+  border: 2px solid var(--auru-primary);
+  background: linear-gradient(180deg, rgba(58, 123, 213, 0.02) 0%, var(--auru-white) 100%);
+}
+.card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: var(--auru-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.card-icon svg {
+  width: 26px;
+  height: 26px;
+  color: var(--auru-primary);
+}
+.card-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--auru-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.card p {
+  font-size: 13px;
+  color: var(--auru-gray-700);
+  line-height: 1.5;
+  flex: 1;
+}
+.card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--auru-primary);
+  color: var(--auru-white);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.card-cta svg { width: 14px; height: 14px; }
+.card:not(.primary) .card-cta {
+  background: transparent;
+  color: var(--auru-primary);
+  padding: 10px 0;
+}
+.card-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--auru-gray-500);
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--auru-gray-200);
+}
+.card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-meta svg { width: 11px; height: 11px; }
+
+.footer {
+  padding: 32px 40px 40px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--auru-gray-500);
+  margin-top: auto;
+}
+.footer strong { color: var(--auru-gray-700); }
+.footer a { color: var(--auru-primary); text-decoration: none; }
+
+@media (max-width: 860px) {
+  .hero h1 { font-size: 34px; }
+  .hero p { font-size: 15px; }
+  .cards { grid-template-columns: 1fr; padding: 0 24px; }
+  .hero { padding: 32px 24px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="auru-chip">
+    <i data-lucide="chevron-down"></i>
+    AURU
+  </div>
+  <div class="topbar-meta">Mon Copilote · 10 апреля 2026</div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">
+    <i data-lucide="sparkles"></i>
+    Решение C-MODIFIED · TRIZ + 4-expert validation
+  </div>
+  <h1>От «50 toggle» к «Learn Format»</h1>
+  <p>Как переосмыслили персонализацию AI-копилота для хирургов-ортопедов через формальный TRIZ-анализ и параллельную валидацию четырёх доменных экспертов.</p>
+  <div class="hero-badges">
+    <span class="hero-badge"><i data-lucide="check-circle"></i> Product JTBD</span>
+    <span class="hero-badge"><i data-lucide="check-circle"></i> Dr. Brassart clinical</span>
+    <span class="hero-badge"><i data-lucide="check-circle"></i> Visionary flywheel 9/10</span>
+    <span class="hero-badge"><i data-lucide="check-circle"></i> UX revenue-proven patterns</span>
+  </div>
+</div>
+
+<div class="cards">
+
+  <a class="card primary" href="/interactive">
+    <div class="card-icon">
+      <i data-lucide="mouse-pointer-click"></i>
+    </div>
+    <div class="card-tag">Кликабельный прототип</div>
+    <h3>Интерактивный mockup</h3>
+    <p>Полный flow: диктовка → CRO editor → 3 правки → Learn Format toast → extraction checklist → Playground с управлением правилами. Mock-данные, localStorage state, реальные toggle, edit modal, GDPR export.</p>
+    <span class="card-cta">
+      Открыть прототип
+      <i data-lucide="arrow-right"></i>
+    </span>
+    <div class="card-meta">
+      <span><i data-lucide="layers"></i> 5 экранов</span>
+      <span><i data-lucide="zap"></i> Live state</span>
+    </div>
+  </a>
+
+  <a class="card" href="/story">
+    <div class="card-icon">
+      <i data-lucide="book-open"></i>
+    </div>
+    <div class="card-tag">Decision story</div>
+    <h3>История решения</h3>
+    <p>Проблема → TRIZ (6 шагов) → валидация → C-MODIFIED. Таблица 10 правок × обоснование × источник. Data Flywheel расчёт, Freed AI reference, перед/после сравнение.</p>
+    <span class="card-cta">
+      Читать
+      <i data-lucide="arrow-right"></i>
+    </span>
+    <div class="card-meta">
+      <span><i data-lucide="file-text"></i> 7 разделов</span>
+      <span><a href="/story.pdf" style="color: inherit;"><i data-lucide="download"></i> PDF</a></span>
+    </div>
+  </a>
+
+  <a class="card" href="/static">
+    <div class="card-icon">
+      <i data-lucide="image"></i>
+    </div>
+    <div class="card-tag">Статический макет</div>
+    <h3>6 экранов с аннотациями</h3>
+    <p>Показывает все ключевые моменты flow с annotation-блоками под каждым экраном: TRIZ-обоснование, цитаты Brassart-симулятора, product findings, визионерские предупреждения.</p>
+    <span class="card-cta">
+      Смотреть макет
+      <i data-lucide="arrow-right"></i>
+    </span>
+    <div class="card-meta">
+      <span><i data-lucide="layout-grid"></i> 6 экранов</span>
+      <span><i data-lucide="message-square"></i> Annotations</span>
+    </div>
+  </a>
+
+</div>
+
+<div class="footer">
+  <strong>AURU Mon Copilote</strong> · Decision package · <a href="/story.pdf">Скачать PDF</a><br>
+  TRIZ + 4-expert validation · Решение C-MODIFIED · PRD-FINAL §15 ADDENDUM
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>
