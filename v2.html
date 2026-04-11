@@ -1691,6 +1691,434 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.15); }
+
+/* ============================================================
+   MOBILE FAB + OVERLAY (hidden on desktop)
+   ============================================================ */
+.chat-fab {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(58, 123, 213, 0.35);
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  border: none;
+  cursor: pointer;
+}
+
+.chat-fab svg { width: 24px; height: 24px; }
+
+.chat-fab .fab-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-error);
+  border: 2px solid #FFFFFF;
+  display: none;
+}
+
+.chat-fab.has-new .fab-badge { display: block; }
+
+.mobile-patient-badge {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin: 0 12px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-patient-badge svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   MOBILE @media (max-width: 900px)
+   ============================================================ */
+@media (max-width: 900px) {
+  body { overflow-y: auto; }
+  .app { height: auto; min-height: 100vh; }
+
+  /* Dev bar — compact */
+  .dev-bar {
+    padding: 8px 12px;
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dev-bar-left { gap: 8px; width: 100%; justify-content: space-between; }
+  .dev-bar-label { font-size: 11px; }
+  .dev-bar-state { font-size: 9px; padding: 2px 6px; }
+
+  .dev-bar-nav {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  .dev-btn, .dev-btn-trigger, .dev-reset {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  /* Workspace — single column */
+  .workspace {
+    flex-direction: column;
+    height: auto;
+  }
+
+  /* Hide left panel on mobile */
+  .left-panel { display: none; }
+
+  /* Hide chat panel on mobile (accessed via FAB) */
+  .chat-panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s var(--ease);
+    border-left: none;
+    display: flex;
+  }
+
+  .chat-panel.mobile-open {
+    transform: translateX(0);
+  }
+
+  .chat-panel .chat-header {
+    padding-top: 16px;
+  }
+
+  /* Close button for mobile chat */
+  .chat-mobile-close {
+    display: none;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    background: var(--color-bg-hover);
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .chat-mobile-close svg { width: 16px; height: 16px; }
+
+  .chat-panel.mobile-open .chat-mobile-close { display: flex; }
+
+  /* Show FAB */
+  .chat-fab { display: flex; }
+  .chat-fab.hidden { display: none; }
+
+  /* Center panel full width */
+  .center-panel {
+    flex: 1;
+    min-height: calc(100vh - 100px);
+  }
+
+  /* State switcher — compact, scrollable */
+  .state-switcher {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .state-switcher-label { display: none; }
+  .state-pills { gap: 4px; flex-shrink: 0; }
+  .state-pill {
+    padding: 6px 10px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .state-pill-key { display: none; }
+
+  .top-actions { flex-shrink: 0; }
+  .top-action-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .top-action-btn span { display: none; }
+
+  /* Mobile patient badge (shows inside state switcher when on A/B/C/D) */
+  .state-switcher .mobile-patient-badge {
+    display: inline-flex;
+    margin: 0;
+    flex-shrink: 0;
+    max-width: 140px;
+    font-size: 11px;
+  }
+
+  /* Page padding reduction */
+  .page {
+    padding: 20px 16px;
+    max-width: 100%;
+  }
+
+  .page-title { font-size: 20px; }
+  .page-subtitle { font-size: 12px; }
+
+  /* Card padding */
+  .card-apple { padding: 14px; border-radius: var(--radius-lg); }
+  .card-title { font-size: 14px; }
+  .card-text { font-size: 13px; }
+  .card-sub-label { font-size: 12px; min-width: 90px; }
+  .card-sub-value { font-size: 12px; }
+
+  .page-actions {
+    margin-top: 20px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-primary, .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+
+  .edit-counter {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Schedule mobile */
+  .schedule-page {
+    padding: 20px 14px;
+    max-width: 100%;
+  }
+
+  .schedule-title { font-size: 22px; }
+  .schedule-date { font-size: 13px; }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card { padding: 12px 10px; }
+  .stat-value { font-size: 24px; }
+  .stat-label { font-size: 9px; }
+
+  .calendar-strip {
+    padding: 12px 10px;
+    gap: 4px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+
+  .day-cell {
+    padding: 10px 6px;
+    min-width: 40px;
+    flex-shrink: 0;
+  }
+
+  .day-cell .dow { font-size: 9px; }
+  .day-cell .dom { font-size: 15px; }
+
+  .patient-card {
+    padding: 14px 14px;
+    gap: 12px;
+  }
+
+  .patient-time {
+    font-size: 15px;
+    min-width: 48px;
+  }
+
+  .patient-full-name {
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .patient-reason { font-size: 11px; }
+
+  .patient-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+
+  .patient-badge svg { width: 9px; height: 9px; }
+
+  /* State B recording screen */
+  .recording-screen {
+    padding: 40px 20px;
+  }
+
+  .rec-mic-mini {
+    width: 96px;
+    height: 96px;
+  }
+
+  .rec-mic-mini svg { width: 40px; height: 40px; }
+
+  .rec-title { font-size: 18px; }
+
+  /* State C — patient panel becomes accordion at top */
+  .s2-container {
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+  }
+
+  .s2-patient-panel {
+    width: 100%;
+    padding: 14px 16px;
+  }
+
+  /* Collapse history on mobile to save space */
+  .s2-patient-panel .overline { display: none; }
+  .s2-patient-panel .history-item { display: none; }
+
+  .s2-patient-panel .patient-name { font-size: 16px; }
+  .s2-patient-panel .patient-info { font-size: 12px; margin-bottom: 6px; }
+  .s2-patient-panel .patient-tag { margin-bottom: 0; }
+
+  .s2-header {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .s2-title-text h3 {
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .s2-subtitle { font-size: 11px; }
+
+  .s2-confidence {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .s2-body { padding: 16px; }
+  .s2-doc { padding: 14px; font-size: 12px; min-height: 200px; }
+
+  .s2-footer {
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .s2-footer-left {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Settings mobile */
+  .settings-page {
+    padding: 20px 14px;
+    max-width: 100%;
+  }
+
+  .settings-title { font-size: 22px; }
+  .settings-card { padding: 16px 14px; }
+  .settings-card-header { flex-wrap: wrap; }
+  .settings-card-title h4 { font-size: 14px; }
+  .settings-card-caption { font-size: 11px; }
+
+  .set-examples-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .set-rule, .set-learned-item {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .set-rule-text, .set-learned-fact {
+    flex: 1 1 100%;
+    font-size: 12px;
+    order: 1;
+  }
+
+  .set-toggle {
+    order: 0;
+  }
+
+  .set-rule-actions, .set-learned-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .settings-gdpr {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .settings-gdpr .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Chat messages mobile */
+  .chat-messages { padding: 16px; }
+  .msg-ai-bubble { padding: 10px 12px; font-size: 12px; }
+  .msg-user-bubble { padding: 9px 12px; font-size: 12px; }
+
+  .msg-actions { flex-direction: column; }
+  .msg-action-btn { width: 100%; justify-content: center; padding: 10px 14px; }
+
+  .msg-rule { padding: 8px 10px; }
+  .msg-rule-text { font-size: 11px; }
+  .msg-rule-meta { font-size: 10px; }
+
+  .chat-chips { padding: 6px 12px 0; }
+  .chat-chip { padding: 6px 10px; font-size: 10px; }
+
+  .chat-input-wrap { padding: 10px 12px 12px; }
+  .chat-input { font-size: 13px; }
+  .chat-footer { font-size: 9px; }
+}
+
+/* Extra compact for very small screens */
+@media (max-width: 400px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stat-value { font-size: 22px; }
+
+  .set-examples-grid { grid-template-columns: 1fr; }
+
+  .patient-time { font-size: 14px; min-width: 44px; }
+  .patient-full-name { font-size: 12px; }
+
+  .schedule-title { font-size: 20px; }
+  .settings-title { font-size: 20px; }
+}
 </style>
 </head>
 <body>
@@ -1782,6 +2210,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
       <div class="state-switcher">
         <span class="state-switcher-label">Workflow state:</span>
+        <span class="mobile-patient-badge" id="mobilePatientBadge">
+          <i data-lucide="user"></i>
+          <span>Lefèvre</span>
+        </span>
         <div class="state-pills">
           <button class="state-pill" data-state="schedule">
             <span class="state-pill-key">0</span>
@@ -2209,7 +2641,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     </main>
 
     <!-- ========== RIGHT PANEL — AI CHAT ========== -->
-    <aside class="chat-panel">
+    <aside class="chat-panel" id="chatPanel">
+      <button class="chat-mobile-close" id="chatMobileClose" aria-label="Закрыть чат">
+        <i data-lucide="x"></i>
+      </button>
 
       <div class="chat-header">
         <div class="chat-header-title">
@@ -2244,6 +2679,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
       </div>
 
     </aside>
+
+    <!-- Mobile FAB — opens chat overlay -->
+    <button class="chat-fab" id="chatFab" aria-label="Открыть чат">
+      <i data-lucide="sparkles"></i>
+      <span class="fab-badge"></span>
+    </button>
 
   </div>
 </div>
@@ -3000,6 +3441,59 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+// ============================================================
+// MOBILE CHAT TOGGLE
+// ============================================================
+const chatPanel = document.getElementById('chatPanel');
+const chatFab = document.getElementById('chatFab');
+const chatMobileClose = document.getElementById('chatMobileClose');
+
+function openMobileChat() {
+  chatPanel.classList.add('mobile-open');
+  chatFab.classList.add('hidden');
+  chatFab.classList.remove('has-new');
+}
+
+function closeMobileChat() {
+  chatPanel.classList.remove('mobile-open');
+  chatFab.classList.remove('hidden');
+}
+
+chatFab.addEventListener('click', openMobileChat);
+chatMobileClose.addEventListener('click', closeMobileChat);
+
+// Auto-open chat when Learn Format trigger pushes new message
+const _origPushLearnFormatTrigger = pushLearnFormatTrigger;
+pushLearnFormatTrigger = function() {
+  _origPushLearnFormatTrigger();
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    chatFab.classList.add('has-new');
+    setTimeout(() => openMobileChat(), 600);
+  }
+};
+
+// Update mobile patient badge based on state
+function updateMobilePatientBadge() {
+  const badge = document.getElementById('mobilePatientBadge');
+  if (!badge) return;
+  const nameSpan = badge.querySelector('span');
+  const s = state.currentState;
+  if (s === 'schedule' || s === 'D' || s === 'settings') {
+    badge.style.display = 'none';
+  } else {
+    badge.style.display = '';
+    const idx = Math.min(state.editCount || 0, PATIENTS.length - 1);
+    nameSpan.textContent = (PATIENTS[idx] || 'Lefèvre').split(' ').pop();
+  }
+}
+
+// Hook into render
+const _origRender = render;
+render = function() {
+  _origRender();
+  updateMobilePatientBadge();
+};
 
 // ============================================================
 // INIT
