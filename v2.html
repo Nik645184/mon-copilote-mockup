@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURU Mon Copilote V2 — Dock architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root {
+  --auru-primary: #3A7BD5;
+  --auru-primary-hover: #2E6BC0;
+  --auru-primary-light: rgba(58, 123, 213, 0.08);
+  --auru-primary-muted: rgba(58, 123, 213, 0.65);
+  --auru-black: #1D1D1F;
+  --auru-gray-900: #1D1D1F;
+  --auru-gray-700: #86868B;
+  --auru-gray-500: #AEAEB2;
+  --auru-gray-300: #D4D4D8;
+  --auru-gray-200: rgba(0, 0, 0, 0.08);
+  --auru-gray-100: #F8F9FA;
+  --auru-gray-50: #FAFBFC;
+  --auru-white: #FFFFFF;
+  --auru-success: #43A047;
+  --auru-warning: #F59E0B;
+  --auru-error: #FF3B30;
+  --auru-recording: #E53935;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dock-rail-width: 56px;
+  --dock-expand-width: 380px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: Inter, -apple-system, "system-ui", "Segoe UI", Helvetica, Arial, sans-serif;
+  background: #F4F4F5;
+  color: var(--auru-black);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== Dev bar ========== */
+.dev-bar {
+  background: var(--auru-gray-900);
+  color: var(--auru-white);
+  padding: 10px 24px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.dev-bar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.dev-bar-label {
+  font-weight: 600;
+  color: var(--auru-white);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dev-bar-label svg { width: 14px; height: 14px; }
+
+.dev-bar-badge {
+  padding: 3px 8px;
+  background: var(--auru-primary);
+  color: var(--auru-white);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dev-bar-state {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--auru-gray-500);
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+
+.dev-bar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dev-jump {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--auru-gray-500);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+
+.dev-jump:hover { background: rgba(255, 255, 255, 0.15); color: var(--auru-white); }
+
+.dev-jump.active {
+  background: var(--auru-primary);
+  color: var(--auru-white);
+  border-color: var(--auru-primary);
+}
+
+.dev-reset {
+  padding: 4px 10px;
+  background: rgba(255, 59, 48, 0.15);
+  color: #FF6B63;
+  border: 1px solid rgba(255, 59, 48, 0.25);
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dev-reset svg { width: 11px; height: 11px; }
+
+.dev-v1-link {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--auru-white);
+  border-radius: 5px;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+/* ========== Workspace layout ========== */
+.workspace {
+  flex: 1;
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 24px 40px;
+  min-width: 0;
+  transition: padding-right 0.3s var(--ease);
+}
+
+.workspace.dock-expanded .main-area { padding-right: 8px; }
+
+/* ========== App topbar ========== */
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 16px;
+  background: transparent;
+}
+
+.app-topbar-left { display: flex; align-items: center; }
+
+.app-auru-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  background: var(--auru-black);
+  color: var(--auru-white);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.app-auru-chip svg { width: 12px; height: 12px; }
+
+.app-topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  font-size: 13px;
+  color: var(--auru-gray-700);
+  background: none;
+  border: none;
+  font-family: inherit;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.app-topbar-back:hover { background: var(--auru-gray-50); }
+.app-topbar-back svg { width: 14px; height: 14px; }
+.app-topbar-back.hidden { visibility: hidden; }
+
+.app-topbar-right { display: flex; align-items: center; gap: 10px; }
+.app-user-name { font-size: 13px; color: var(--auru-gray-700); }
+
+.app-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ========== MON COPILOTE DOCK (right rail) ========== */
+.dock {
+  position: sticky;
+  top: 52px;
+  align-self: flex-start;
+  height: calc(100vh - 52px);
+  display: flex;
+  flex-shrink: 0;
+  transition: all 0.3s var(--ease);
+  z-index: 50;
+}
+
+.dock-rail {
+  width: var(--dock-rail-width);
+  background: var(--auru-white);
+  border-left: 1px solid var(--auru-gray-200);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 20px;
+  gap: 4px;
+  position: relative;
+  z-index: 2;
+}
+
+.dock-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--auru-gray-500);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  display: none;
+}
+
+.dock-rail-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 4px;
+}
+
+.dock-rail-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--auru-primary);
+  color: var(--auru-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.dock-rail-divider {
+  width: 20px;
+  height: 1px;
+  background: var(--auru-gray-200);
+  margin: 6px 0;
+}
+
+.dock-rail-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--auru-gray-500);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s var(--ease);
+}
+
+.dock-rail-btn:hover {
+  background: var(--auru-gray-50);
+  color: var(--auru-black);
+}
+
+.dock-rail-btn.active {
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+}
+
+.dock-rail-btn.locked {
+  color: var(--auru-gray-300);
+  cursor: not-allowed;
+}
+
+.dock-rail-btn.locked:hover {
+  background: transparent;
+  color: var(--auru-gray-300);
+}
+
+.dock-rail-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
+
+/* Pulse badge on rail icon */
+.dock-rail-btn .pulse-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--auru-primary);
+  box-shadow: 0 0 0 0 rgba(58, 123, 213, 0.5);
+  animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(58, 123, 213, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(58, 123, 213, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(58, 123, 213, 0); }
+}
+
+.dock-rail-btn .lock-icon {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  background: var(--auru-gray-500);
+  color: var(--auru-white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-rail-btn .lock-icon svg { width: 8px; height: 8px; }
+
+.dock-rail-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Dock expand panel */
+.dock-panel {
+  width: var(--dock-expand-width);
+  background: var(--auru-white);
+  border-left: 1px solid var(--auru-gray-200);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace.dock-expanded .dock-panel { display: flex; }
+
+.dock-panel-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--auru-gray-200);
+  background: var(--auru-gray-50);
+}
+
+.dock-panel-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--auru-white);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  margin-bottom: 12px;
+}
+
+.dock-panel-context svg {
+  width: 14px;
+  height: 14px;
+  color: var(--auru-primary);
+  flex-shrink: 0;
+}
+
+.dock-panel-context strong { color: var(--auru-black); font-weight: 600; }
+
+.dock-panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dock-panel-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--auru-black);
+  letter-spacing: -0.01em;
+}
+
+.dock-panel-subtitle {
+  font-size: 11px;
+  color: var(--auru-gray-500);
+  margin-top: 2px;
+}
+
+.dock-panel-close {
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  color: var(--auru-gray-500);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.dock-panel-close:hover { background: var(--auru-white); color: var(--auru-black); }
+.dock-panel-close svg { width: 14px; height: 14px; }
+
+.dock-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.dock-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--auru-gray-500);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-section-label:first-child { margin-top: 0; }
+.dock-section-label svg { width: 12px; height: 12px; }
+
+/* Dock action cards */
+.dock-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--auru-gray-50);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+}
+
+.dock-action:hover {
+  border-color: var(--auru-primary);
+  background: var(--auru-white);
+  transform: translateX(-2px);
+}
+
+.dock-action-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--auru-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dock-action-icon svg { width: 14px; height: 14px; color: var(--auru-primary); }
+
+.dock-action-content { flex: 1; min-width: 0; }
+
+.dock-action-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--auru-black);
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+
+.dock-action-desc {
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  line-height: 1.4;
+}
+
+/* Reference cards — very careful wording for MDR */
+.dock-reference {
+  padding: 12px 14px;
+  background: var(--auru-gray-50);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.dock-reference-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--auru-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.dock-reference-title {
+  font-size: 12px;
+  color: var(--auru-black);
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.dock-reference-meta {
+  font-size: 10px;
+  color: var(--auru-gray-500);
+}
+
+/* Applied rules list */
+.dock-rule-applied {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(67, 160, 71, 0.08);
+  border: 1px solid rgba(67, 160, 71, 0.2);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #2E7D32;
+}
+
+.dock-rule-applied svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Compliance note — critical for Brassart trust */
+.dock-compliance-note {
+  padding: 10px 12px;
+  background: var(--auru-gray-50);
+  border: 1px dashed var(--auru-gray-300);
+  border-radius: 8px;
+  font-size: 10px;
+  color: var(--auru-gray-700);
+  line-height: 1.45;
+  margin-top: 12px;
+}
+
+.dock-compliance-note strong { color: var(--auru-black); }
+
+/* Locked state for Suivi */
+.dock-locked-card {
+  padding: 20px;
+  background: var(--auru-gray-50);
+  border: 1px dashed var(--auru-gray-300);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.dock-locked-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #B45309;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.dock-locked-icon svg { width: 24px; height: 24px; }
+
+.dock-locked-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--auru-black);
+  margin-bottom: 6px;
+}
+
+.dock-locked-desc {
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.dock-locked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(245, 158, 11, 0.1);
+  color: #B45309;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.dock-locked-badge svg { width: 11px; height: 11px; }
+
+/* Screens */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex;
+  animation: fadeIn 0.25s var(--ease);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== SCREEN: Day 1 Dictation ========== */
+.s1-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px 32px;
+  min-height: 500px;
+}
+
+.mic-button {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--auru-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 40px rgba(58, 123, 213, 0.35);
+  margin-bottom: 36px;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s var(--ease);
+}
+
+.mic-button:hover { transform: scale(1.03); }
+.mic-button:active { transform: scale(0.97); }
+
+.mic-button::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid rgba(58, 123, 213, 0.3);
+}
+
+.mic-button::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  border: 1px solid rgba(58, 123, 213, 0.15);
+}
+
+.mic-button svg {
+  width: 56px;
+  height: 56px;
+  color: var(--auru-white);
+  stroke-width: 2;
+}
+
+.mic-button.recording {
+  background: var(--auru-recording);
+  animation: pulseMic 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseMic {
+  0%, 100% { box-shadow: 0 16px 40px rgba(229, 57, 53, 0.4); }
+  50% { box-shadow: 0 16px 48px rgba(229, 57, 53, 0.6); }
+}
+
+.s1-hero h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.s1-hero .s1-sub {
+  font-size: 16px;
+  color: var(--auru-gray-700);
+  text-align: center;
+  max-width: 480px;
+  line-height: 1.5;
+  margin-bottom: 32px;
+}
+
+.s1-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.s1-hint svg { width: 14px; height: 14px; }
+
+.recording-status {
+  margin-top: -16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: var(--auru-recording);
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.recording-status.visible { display: inline-flex; }
+
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--auru-recording);
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ========== SCREEN: CRO Editor with Dock ========== */
+.s2-container {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  padding: 4px 0 0;
+}
+
+.s2-patient-panel {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--auru-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--auru-gray-200);
+  padding: 20px 18px;
+  height: fit-content;
+  box-shadow: var(--shadow-sm);
+}
+
+.patient-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--auru-black);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.patient-info {
+  font-size: 12px;
+  color: var(--auru-gray-700);
+  margin-bottom: 12px;
+}
+
+.patient-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.patient-tag svg { width: 12px; height: 12px; }
+
+.overline-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--auru-gray-500);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 18px;
+}
+
+.panel-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  line-height: 1.4;
+}
+
+.panel-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--auru-primary);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.s2-main {
+  flex: 1;
+  min-width: 0;
+  background: var(--auru-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--auru-gray-200);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.s2-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--auru-gray-200);
+  gap: 12px;
+}
+
+.s2-title-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.s2-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--auru-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s2-icon-circle svg { width: 18px; height: 18px; color: var(--auru-primary); }
+
+.s2-title-text h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.s2-title-text .s2-subtitle {
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  margin-top: 2px;
+}
+
+.s2-required {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #B45309;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.s2-confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--auru-primary-light);
+  color: var(--auru-primary);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.s2-body { padding: 20px 24px; flex: 1; }
+
+.s2-overline {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--auru-gray-500);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s2-overline svg { width: 12px; height: 12px; }
+
+.s2-doc {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--auru-black);
+  background: var(--auru-gray-50);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  border: 1px solid var(--auru-gray-200);
+  outline: none;
+  white-space: pre-wrap;
+  min-height: 320px;
+  transition: border-color 0.15s var(--ease);
+}
+
+.s2-doc:focus {
+  border-color: var(--auru-primary);
+  background: var(--auru-white);
+}
+
+.s2-doc strong { font-weight: 600; }
+
+.s2-doc .edit-mark {
+  background: rgba(58, 123, 213, 0.12);
+  padding: 1px 4px;
+  border-radius: 3px;
+  border-bottom: 2px dashed var(--auru-primary);
+}
+
+/* Ghost suggestion inline */
+.s2-doc .ghost-text {
+  color: var(--auru-gray-500);
+  font-style: italic;
+  background: rgba(58, 123, 213, 0.04);
+  border-radius: 3px;
+  padding: 1px 3px;
+  border-left: 2px solid var(--auru-primary);
+}
+
+.s2-sources {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--auru-gray-200);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--auru-gray-500);
+}
+
+.s2-sources svg { width: 12px; height: 12px; }
+
+.s2-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--auru-gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--auru-gray-50);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.s2-footer-left { display: flex; gap: 8px; }
+
+.edit-counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--auru-gray-700);
+}
+
+.edit-counter-dots { display: flex; gap: 5px; }
+
+.edit-counter-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--auru-gray-200);
+  transition: background 0.3s var(--ease);
+}
+
+.edit-counter-dot.filled { background: var(--auru-primary); }
+
+/* ========== Buttons ========== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: var(--auru-primary);
+  color: var(--auru-white);
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+
+.btn-primary:hover { background: var(--auru-primary-hover); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: var(--auru-white);
+  color: var(--auru-black);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondary:hover { background: var(--auru-gray-50); }
+.btn-primary svg, .btn-secondary svg { width: 14px; height: 14px; }
+
+/* ========== Learn Format toast ========== */
+.toast-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 29, 31, 0.4);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 40px;
+  animation: fadeIn 0.25s var(--ease);
+}
+
+.toast-overlay.visible { display: flex; }
+
+.toast {
+  max-width: 480px;
+  width: 100%;
+  background: var(--auru-white);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-xl);
+  border-top: 4px solid var(--auru-primary);
+  animation: toastSlide 0.35s var(--ease);
+}
+
+@keyframes toastSlide {
+  from { transform: translateY(20px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.toast-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--auru-primary-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.toast-icon svg { width: 24px; height: 24px; color: var(--auru-primary); }
+
+.toast h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+
+.toast p {
+  font-size: 14px;
+  color: var(--auru-gray-700);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.toast-evidence {
+  background: var(--auru-gray-50);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  font-size: 12px;
+  color: var(--auru-gray-700);
+}
+
+.toast-evidence-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.toast-evidence-item:last-child { margin-bottom: 0; }
+.toast-evidence-item svg { width: 14px; height: 14px; color: var(--auru-primary); flex-shrink: 0; }
+
+.toast-actions { display: flex; gap: 10px; margin-bottom: 10px; }
+.toast-actions .btn-primary { flex: 1; justify-content: center; padding: 12px; }
+.toast-actions .btn-secondary { padding: 12px 18px; }
+
+.toast-dismiss {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  color: var(--auru-gray-500);
+  padding: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  width: 100%;
+}
+
+/* ========== Rule extraction checklist ========== */
+.extract-container {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.extract-header {
+  text-align: center;
+  padding-bottom: 28px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--auru-gray-200);
+}
+
+.extract-header-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--auru-primary-light);
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.extract-header-icon svg { width: 32px; height: 32px; color: var(--auru-primary); }
+
+.extract-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.extract-header p {
+  font-size: 14px;
+  color: var(--auru-gray-700);
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.rules-list {
+  background: var(--auru-white);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--auru-gray-200);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--auru-gray-50);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+
+.rule-item:last-child { margin-bottom: 0; }
+.rule-item:hover { border-color: var(--auru-gray-500); }
+
+.rule-item.checked {
+  background: var(--auru-primary-light);
+  border-color: rgba(58, 123, 213, 0.3);
+}
+
+.rule-checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--auru-gray-500);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rule-item.checked .rule-checkbox {
+  background: var(--auru-primary);
+  border-color: var(--auru-primary);
+}
+
+.rule-checkbox svg {
+  width: 14px;
+  height: 14px;
+  color: var(--auru-white);
+  stroke-width: 3;
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+
+.rule-item.checked .rule-checkbox svg { opacity: 1; }
+
+.rule-content { flex: 1; }
+
+.rule-text {
+  font-size: 13px;
+  color: var(--auru-black);
+  line-height: 1.5;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.rule-meta { font-size: 11px; color: var(--auru-gray-500); }
+
+.extract-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0 20px;
+}
+
+.extract-footer .btn-primary { padding: 12px 28px; }
+
+/* ========== Playground ========== */
+.pg-container {
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.pg-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.pg-title-row h2 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(67, 160, 71, 0.1);
+  color: #2E7D32;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pg-status svg { width: 12px; height: 12px; }
+
+.pg-subtitle {
+  font-size: 14px;
+  color: var(--auru-gray-700);
+  margin-bottom: 24px;
+}
+
+.pg-card {
+  background: var(--auru-white);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pg-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.pg-card-title { display: flex; align-items: center; gap: 12px; }
+
+.pg-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--auru-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pg-card-icon svg { width: 18px; height: 18px; color: var(--auru-primary); }
+
+.pg-card-title h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pg-card-caption {
+  font-size: 11px;
+  color: var(--auru-gray-700);
+  margin-top: 2px;
+}
+
+.pg-card-action {
+  font-size: 12px;
+  color: var(--auru-primary);
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.pg-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  background: var(--auru-gray-50);
+  border: 1px solid var(--auru-gray-200);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+
+.pg-rule:last-child { margin-bottom: 0; }
+.pg-rule.disabled { opacity: 0.55; }
+
+.pg-toggle {
+  width: 32px;
+  height: 18px;
+  background: var(--auru-primary);
+  border-radius: 9px;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s var(--ease);
+}
+
+.pg-toggle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--auru-white);
+  border-radius: 50%;
+  top: 2px;
+  right: 2px;
+  transition: all 0.2s var(--ease);
+}
+
+.pg-toggle.off { background: var(--auru-gray-500); }
+.pg-toggle.off::after { right: auto; left: 2px; }
+
+.pg-rule-text {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--auru-black);
+  line-height: 1.5;
+}
+
+.pg-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--auru-gray-500);
+  font-size: 12px;
+  border: 1px dashed var(--auru-gray-300);
+  border-radius: var(--radius-md);
+}
+
+/* Toaster */
+.toaster {
+  position: fixed;
+  top: 80px;
+  right: calc(var(--dock-rail-width) + 24px);
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  pointer-events: none;
+  transition: right 0.3s var(--ease);
+}
+
+.workspace.dock-expanded ~ .toaster,
+body.dock-expanded .toaster {
+  right: calc(var(--dock-rail-width) + var(--dock-expand-width) + 24px);
+}
+
+.mini-toast {
+  background: var(--auru-white);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--auru-gray-200);
+  border-left: 3px solid var(--auru-success);
+  font-size: 12px;
+  color: var(--auru-black);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: miniToastIn 0.3s var(--ease);
+  pointer-events: auto;
+}
+
+.mini-toast svg {
+  width: 15px;
+  height: 15px;
+  color: var(--auru-success);
+  flex-shrink: 0;
+}
+
+.mini-toast.info { border-left-color: var(--auru-primary); }
+.mini-toast.info svg { color: var(--auru-primary); }
+
+@keyframes miniToastIn {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes miniToastOut { to { transform: translateX(20px); opacity: 0; } }
+.mini-toast.hiding { animation: miniToastOut 0.25s var(--ease) forwards; }
+
+/* Compliance info banner */
+.mdr-banner {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: #B45309;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mdr-banner svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* Footer */
+.footer {
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--auru-gray-500);
+}
+
+.footer a { color: var(--auru-primary); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- DEV BAR -->
+  <div class="dev-bar">
+    <div class="dev-bar-left">
+      <span class="dev-bar-label">
+        <i data-lucide="terminal"></i>
+        V2 MOCKUP
+      </span>
+      <span class="dev-bar-badge">DOCK</span>
+      <span class="dev-bar-state" id="devState">screen: day1 · rail: 56px</span>
+    </div>
+    <div class="dev-bar-nav">
+      <a class="dev-v1-link" href="/v1">← V1</a>
+      <button class="dev-jump" data-screen="day1">1. Диктовка</button>
+      <button class="dev-jump" data-screen="cro">2. CRO + Dock</button>
+      <button class="dev-jump" data-screen="extract">3. Learn Format</button>
+      <button class="dev-jump" data-screen="playground">4. Playground</button>
+      <button class="dev-reset" id="devReset">
+        <i data-lucide="refresh-ccw"></i>
+        Сброс
+      </button>
+    </div>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace" id="workspace">
+
+    <div class="main-area">
+
+      <!-- Topbar -->
+      <div class="app-topbar">
+        <div class="app-topbar-left">
+          <div class="app-auru-chip">
+            <i data-lucide="chevron-down"></i>
+            AURU
+          </div>
+          <button class="app-topbar-back hidden" id="topBack">
+            <i data-lucide="chevron-left"></i>
+            <span id="backLabel">Назад к расписанию</span>
+          </button>
+        </div>
+        <div class="app-topbar-right">
+          <div class="app-user-name">Dr. Brassart</div>
+          <div class="app-user-avatar">DB</div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN: Day 1 Dictation ========== -->
+      <div class="screen" id="screen-day1">
+        <div class="s1-hero">
+          <button class="mic-button" id="micBtn">
+            <i data-lucide="mic"></i>
+          </button>
+          <div class="recording-status" id="recStatus">
+            <div class="recording-dot"></div>
+            Запись… (нажмите для остановки)
+          </div>
+          <h1>Продиктуйте ваш первый CRO</h1>
+          <p class="s1-sub">AURU научится вашему стилю, просто наблюдая, как вы работаете. Dock справа будет готов помочь, когда документ появится.</p>
+          <div class="s1-hint">
+            <i data-lucide="zap"></i>
+            Dock свёрнут до 56px — не мешает диктовке
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN: CRO Editor ========== -->
+      <div class="screen" id="screen-cro">
+        <div class="s2-container">
+          <aside class="s2-patient-panel">
+            <div class="patient-name">Monsieur Lefèvre</div>
+            <div class="patient-info">54 года · Боль в правом плече</div>
+            <div class="patient-tag">
+              <i data-lucide="check-circle"></i>
+              Верифицирован
+            </div>
+            <div class="overline-label">Исторический</div>
+            <div class="panel-item">
+              <span class="panel-dot"></span>
+              31.03.2026 — Уведомление отправлено
+            </div>
+            <div class="panel-item">
+              <span class="panel-dot"></span>
+              28.02.2026 — МРТ плеча
+            </div>
+            <div class="overline-label">Визуализация</div>
+            <div class="panel-item" style="color: var(--auru-gray-500);">МРТ 28.02.2026</div>
+            <div class="overline-label">Действия</div>
+            <div class="panel-item" style="color: var(--auru-gray-500);">Письмо MT</div>
+          </aside>
+
+          <main class="s2-main">
+            <div class="s2-header">
+              <div class="s2-title-row">
+                <div class="s2-icon-circle">
+                  <i data-lucide="file-text"></i>
+                </div>
+                <div class="s2-title-text">
+                  <h3>
+                    Отчёт о консультации
+                    <span class="s2-required">Обязательный</span>
+                  </h3>
+                  <div class="s2-subtitle">Пациент Lefèvre · CRO #<span id="croNumber">1</span></div>
+                </div>
+              </div>
+              <div class="s2-confidence" id="croConfidence">96 %</div>
+            </div>
+
+            <div class="s2-body">
+              <div class="s2-overline">
+                <i data-lucide="edit-3"></i>
+                Обзор документа — редактируется
+              </div>
+              <div class="s2-doc" id="croDoc" contenteditable="true" spellcheck="false"></div>
+              <div class="s2-sources">
+                <i data-lucide="info"></i>
+                <span>Источники ИИ: транскрипт 14:32, МРТ от 28.02.2026, досье пациента</span>
+              </div>
+            </div>
+
+            <div class="s2-footer">
+              <div class="s2-footer-left">
+                <button class="btn-primary" id="approveCroBtn">
+                  <i data-lucide="check"></i>
+                  Утвердить
+                </button>
+                <button class="btn-secondary" id="regenCroBtn">
+                  <i data-lucide="refresh-ccw"></i>
+                  Перегенерировать
+                </button>
+              </div>
+              <div class="edit-counter">
+                <span>Правок: <span id="editCountLabel">0</span>/3</span>
+                <div class="edit-counter-dots" id="editDots">
+                  <div class="edit-counter-dot"></div>
+                  <div class="edit-counter-dot"></div>
+                  <div class="edit-counter-dot"></div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN: Extract checklist ========== -->
+      <div class="screen" id="screen-extract">
+        <div class="extract-container">
+          <div class="extract-header">
+            <div class="extract-header-icon">
+              <i data-lucide="brain-circuit"></i>
+            </div>
+            <h2>Вот что я понял из вашего стиля</h2>
+            <p>Посмотрите, снимите галочки у того, что не подходит, и примените. Всё редактируется позже.</p>
+          </div>
+          <div class="rules-list" id="extractList"></div>
+          <div class="extract-footer">
+            <button class="btn-secondary" id="extractSkipBtn">Позже</button>
+            <button class="btn-primary" id="extractApplyBtn">
+              <i data-lucide="check-circle"></i>
+              Применить <span id="selectedCount">5</span> правил
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN: Playground ========== -->
+      <div class="screen" id="screen-playground">
+        <div class="pg-container">
+          <div class="pg-title-row">
+            <h2>Mon Copilote — Профиль</h2>
+            <div class="pg-status">
+              <i data-lucide="activity"></i>
+              Точность 87% · <span id="rulesCountStatus">5</span> правил
+            </div>
+          </div>
+          <p class="pg-subtitle">Ваши правила, примеры и то, что AURU понял о вас. Dock слева использует это для suggestions на CRO.</p>
+
+          <div class="mdr-banner">
+            <i data-lucide="shield"></i>
+            <span><strong>H1 безопасность:</strong> AURU помогает с формой документа (стиль, структура), но не с содержанием диагноза. Clinical decision support появится после сертификации MDR Class IIa.</span>
+          </div>
+
+          <div class="pg-card">
+            <div class="pg-card-header">
+              <div class="pg-card-title">
+                <div class="pg-card-icon"><i data-lucide="list-checks"></i></div>
+                <div>
+                  <h4>Мои правила</h4>
+                  <div class="pg-card-caption"><span id="rulesCountCaption">5</span> правил · применяются через Dock</div>
+                </div>
+              </div>
+              <button class="pg-card-action">+ Добавить правило</button>
+            </div>
+            <div id="pgRulesList"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- /main-area -->
+
+    <!-- ========== MON COPILOTE DOCK ========== -->
+    <div class="dock" id="dock">
+
+      <!-- Rail -->
+      <div class="dock-rail">
+        <div class="dock-rail-top">
+          <div class="dock-rail-mark" title="Mon Copilote">A</div>
+        </div>
+
+        <button class="dock-rail-btn" data-phase="brief" title="Pre-consultation · Brief">
+          <i data-lucide="clipboard-list"></i>
+        </button>
+        <button class="dock-rail-btn" data-phase="consult" title="Consultation">
+          <i data-lucide="mic"></i>
+        </button>
+        <button class="dock-rail-btn active" data-phase="cro" title="CRO · Operative Report">
+          <i data-lucide="file-text"></i>
+          <div class="pulse-badge" id="croPulse" style="display:none"></div>
+        </button>
+        <button class="dock-rail-btn" data-phase="courrier" title="Courrier MT">
+          <i data-lucide="mail"></i>
+        </button>
+        <button class="dock-rail-btn locked" data-phase="suivi" title="Suivi — Disponible après MDR">
+          <i data-lucide="trending-up"></i>
+          <div class="lock-icon">
+            <i data-lucide="lock"></i>
+          </div>
+        </button>
+
+        <div class="dock-rail-divider"></div>
+
+        <div class="dock-rail-bottom">
+          <button class="dock-rail-btn" title="Profil & Rules" id="railProfileBtn">
+            <i data-lucide="user-circle"></i>
+          </button>
+          <button class="dock-rail-btn" title="Settings">
+            <i data-lucide="settings"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expand panel -->
+      <div class="dock-panel" id="dockPanel">
+        <div class="dock-panel-header">
+          <div class="dock-panel-context">
+            <i data-lucide="focus"></i>
+            <span>Контекст: <strong id="dockContextText">CRO coiffe — Lefèvre</strong></span>
+          </div>
+          <div class="dock-panel-title-row">
+            <div>
+              <div class="dock-panel-title" id="dockPanelTitle">Mon Copilote Dock</div>
+              <div class="dock-panel-subtitle" id="dockPanelSubtitle">Помогает с формой документа</div>
+            </div>
+            <button class="dock-panel-close" id="dockCloseBtn" title="Collapse dock">
+              <i data-lucide="chevrons-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="dock-panel-body" id="dockPanelBody">
+          <!-- Content rendered per phase -->
+        </div>
+      </div>
+
+    </div>
+    <!-- /dock -->
+
+  </div>
+  <!-- /workspace -->
+
+  <div class="footer">
+    AURU Mon Copilote · V2 (Dock architecture) · <a href="/v1">Смотреть V1</a> ·
+    TRIZ + medical-ai-visionary + product validated
+  </div>
+</div>
+
+<!-- Learn Format toast overlay -->
+<div class="toast-overlay" id="learnToast">
+  <div class="toast">
+    <div class="toast-icon">
+      <i data-lucide="sparkles"></i>
+    </div>
+    <h3>Я заметил вашу манеру работать</h3>
+    <p>Хотите, чтобы я выучил ваш стиль по вашим последним 3 CRO? Это займёт 30 секунд — вам нужно будет только подтвердить галочки.</p>
+    <div class="toast-evidence">
+      <div class="toast-evidence-item">
+        <i data-lucide="file-text"></i>
+        <span>3 CRO отредактировано за эту сессию</span>
+      </div>
+      <div class="toast-evidence-item">
+        <i data-lucide="edit-2"></i>
+        <span>Паттерны найдены в повторяющихся правках</span>
+      </div>
+      <div class="toast-evidence-item">
+        <i data-lucide="brain-circuit"></i>
+        <span>Я вижу 5-7 кандидатов в правила</span>
+      </div>
+    </div>
+    <div class="toast-actions">
+      <button class="btn-primary" id="learnYesBtn">
+        <i data-lucide="check-circle"></i>
+        Да, выучи (30 сек)
+      </button>
+      <button class="btn-secondary" id="learnLaterBtn">Позже</button>
+    </div>
+    <button class="toast-dismiss" id="learnNeverBtn">Больше не предлагать</button>
+  </div>
+</div>
+
+<!-- Toaster -->
+<div class="toaster" id="toaster"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'auru_mon_copilote_v2_mockup';
+
+const DEFAULT_STATE = {
+  currentScreen: 'day1',
+  dockExpanded: false,
+  editCount: 0,
+  croNumber: 1,
+  learnToastShown: false,
+  learnToastDismissed: false,
+  extractedRules: null,
+  rules: [],
+  learned: null,
+};
+
+const EXTRACTION_CANDIDATES = [
+  { id: 'r1', text: 'Использовать термин «patient», а не «malade»', meta: 'Найдено в 3 из 3 CRO · уверенность 98%', checked: true },
+  { id: 'r2', text: 'Структурировать CRO как: indication → geste → suites opératoires', meta: 'Найдено в 3 из 3 CRO · уверенность 92%', checked: true },
+  { id: 'r3', text: 'Не включать секцию «Antécédents», если нет релевантного анамнеза', meta: 'Найдено в 2 из 3 CRO · уверенность 76%', checked: true },
+  { id: 'r4', text: 'Подписывать «Dr Brassart, Chir. Orth.» в конце документа', meta: 'Найдено в 3 из 3 CRO · уверенность 100%', checked: true },
+  { id: 'r5', text: 'Предпочитать короткие предложения (среднее 14 слов)', meta: 'Статистический паттерн · уверенность 81%', checked: true },
+  { id: 'r6', text: 'Упоминать анестезиолога в начале CRO', meta: 'Найдено в 1 из 3 CRO · уверенность 48%', checked: false },
+];
+
+const CRO_TEMPLATES = [
+  {
+    patient: 'Monsieur Lefèvre',
+    body: `<strong>Консультация от 11.04.2026 — Доктор Brassart, ортопед, клиника Святого Георгия, Ницца.</strong>
+
+<strong>Причина:</strong> Постоянная боль в правом плече в течение 8 месяцев, резистентная к консервативному лечению.
+
+<strong>Клиническое обследование:</strong> Ограничение активного отведения до 120°, боль при сопротивлении внешней ротации. Положительный тест Джоба. Отрицательный тест Патте. В состоянии покоя 3/10 ВАШ, в активном состоянии 7/10.
+
+<strong>Визуализация:</strong> МРТ от 28.02.2026 — частичный разрыв сухожилия надостной мышцы (суставная поверхность).
+
+<strong>Диагноз:</strong> Тендинопатия вращательной манжеты плеча, правое плечо.
+
+<strong>Решение о лечении:</strong> Продолжить консервативное лечение с усиленной проприоцептивной реабилитацией. Субакромиальная инъекция кортикостероида. Контрольный осмотр через 6 недель.`
+  },
+  {
+    patient: 'Madame Dubois',
+    body: `<strong>Консультация от 10.04.2026 — Доктор Brassart, ортопед, клиника Святого Георгия, Ницца.</strong>
+
+<strong>Причина:</strong> Рецидивирующие вывихи левого плеча после травмы 2 года назад. За последний год — 4 эпизода.
+
+<strong>Клиническое обследование:</strong> Apprehension тест положительный. Relocation тест положительный.
+
+<strong>Визуализация:</strong> МРТ-артрография от 20.03.2026 — повреждение Bankart с костным дефектом гленоида ~20%.
+
+<strong>Диагноз:</strong> Хроническая передняя нестабильность левого плеча.
+
+<strong>Решение:</strong> Показано хирургическое лечение — процедура Latarjet по Bristow. Госпитализация на 24.04.2026.`
+  },
+  {
+    patient: 'Monsieur Moreau',
+    body: `<strong>Консультация от 09.04.2026 — Доктор Brassart, ортопед, клиника Святого Георгия, Ницца.</strong>
+
+<strong>Причина:</strong> Прогрессирующая боль в правом плече, ночная боль, ограничение движений.
+
+<strong>Клиническое обследование:</strong> Активное отведение 80°, пассивное 100°. Ограничена внешняя ротация.
+
+<strong>Визуализация:</strong> Рентген от 15.03.2026 — выраженный субакромиальный артроз. МРТ — массивный невосстанавливаемый разрыв манжеты.
+
+<strong>Диагноз:</strong> Омартроз с массивным невосстанавливаемым разрывом вращательной манжеты.
+
+<strong>Решение:</strong> Обратное протезирование плечевого сустава. Предоперационная подготовка.`
+  },
+];
+
+const LEARNED_DEFAULT = [
+  { id: 'l1', category: 'Терминология', fact: 'Вы используете «ténodèse» вместо «ténotomie» (11 раз)', badge: 'Применено в 87%', badgeKind: 'fact' },
+  { id: 'l2', category: 'Стиль', fact: 'Короткие предложения (средняя длина 14 слов)', badge: 'Применено в 73%', badgeKind: 'fact' },
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+  } catch (e) {}
+  return { ...DEFAULT_STATE };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function resetState() {
+  state = { ...DEFAULT_STATE };
+  saveState();
+  render();
+  showToast('Состояние сброшено', 'info');
+}
+
+// ============================================================
+// ROUTING
+// ============================================================
+function showScreen(screen) {
+  state.currentScreen = screen;
+
+  // Auto dock behavior per screen
+  if (screen === 'cro' && state.rules.length > 0) {
+    state.dockExpanded = true;
+  } else if (screen === 'day1') {
+    state.dockExpanded = false;
+  }
+  saveState();
+  render();
+}
+
+function render() {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('screen-' + state.currentScreen);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.dev-jump').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.screen === state.currentScreen);
+  });
+
+  const backBtn = document.getElementById('topBack');
+  const backLabel = document.getElementById('backLabel');
+  if (state.currentScreen === 'day1') {
+    backBtn.classList.add('hidden');
+  } else {
+    backBtn.classList.remove('hidden');
+    backLabel.textContent = state.currentScreen === 'playground' ? 'Назад к документам' : 'Назад к расписанию';
+  }
+
+  // Dock state
+  const workspace = document.getElementById('workspace');
+  workspace.classList.toggle('dock-expanded', state.dockExpanded);
+  document.body.classList.toggle('dock-expanded', state.dockExpanded);
+
+  // Dev state
+  document.getElementById('devState').textContent =
+    `screen: ${state.currentScreen} · rail: ${state.dockExpanded ? '436px' : '56px'} · edits: ${state.editCount}`;
+
+  // Per-screen content
+  if (state.currentScreen === 'cro') renderCroScreen();
+  if (state.currentScreen === 'extract') renderExtract();
+  if (state.currentScreen === 'playground') renderPlayground();
+
+  // Render dock content based on current screen
+  renderDockPanel();
+
+  lucide.createIcons();
+}
+
+// ============================================================
+// DOCK PANEL CONTENT
+// ============================================================
+function renderDockPanel() {
+  const body = document.getElementById('dockPanelBody');
+  const title = document.getElementById('dockPanelTitle');
+  const subtitle = document.getElementById('dockPanelSubtitle');
+  const context = document.getElementById('dockContextText');
+
+  const screen = state.currentScreen;
+
+  if (screen === 'cro') {
+    title.textContent = 'CRO · Помощь по форме';
+    subtitle.textContent = 'Documentation companion';
+    context.textContent = `CRO coiffe — ${CRO_TEMPLATES[Math.min(state.editCount, CRO_TEMPLATES.length - 1)].patient.split(' ').pop()}`;
+    body.innerHTML = renderDockCRO();
+  } else if (screen === 'day1') {
+    title.textContent = 'Mon Copilote Dock';
+    subtitle.textContent = 'Готов помочь после диктовки';
+    context.textContent = 'Ожидание первого CRO';
+    body.innerHTML = renderDockDay1();
+  } else if (screen === 'playground') {
+    title.textContent = 'Профиль хирурга';
+    subtitle.textContent = 'Правила, примеры, learned';
+    context.textContent = 'Настройки персонализации';
+    body.innerHTML = renderDockPlayground();
+  } else {
+    title.textContent = 'Mon Copilote Dock';
+    subtitle.textContent = 'Context-aware';
+    context.textContent = state.currentScreen;
+    body.innerHTML = '<div class="dock-empty">Выберите документ для начала работы</div>';
+  }
+
+  lucide.createIcons();
+}
+
+function renderDockCRO() {
+  const appliedRulesCount = state.rules.filter(r => r.enabled).length;
+  const hasRules = appliedRulesCount > 0;
+
+  return `
+    <div class="dock-section-label">
+      <i data-lucide="wand-2"></i>
+      Действия с документом
+    </div>
+
+    <button class="dock-action" onclick="dockAction('improve')">
+      <div class="dock-action-icon"><i data-lucide="sparkles"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Улучшить текст</div>
+        <div class="dock-action-desc">Применить все ${appliedRulesCount || 'активные'} правила к текущему документу</div>
+      </div>
+    </button>
+
+    <button class="dock-action" onclick="dockAction('phrases')">
+      <div class="dock-action-icon"><i data-lucide="type"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Фразы-шаблоны</div>
+        <div class="dock-action-desc">Вставить стандартные фразы для артроскопии плеча</div>
+      </div>
+    </button>
+
+    <button class="dock-action" onclick="dockAction('restructure')">
+      <div class="dock-action-icon"><i data-lucide="list-tree"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Структурировать</div>
+        <div class="dock-action-desc">Indication → geste → suites opératoires</div>
+      </div>
+    </button>
+
+    ${hasRules ? `
+      <div class="dock-section-label">
+        <i data-lucide="check-circle"></i>
+        Применённые правила
+      </div>
+      ${state.rules.filter(r => r.enabled).slice(0, 3).map(r => `
+        <div class="dock-rule-applied">
+          <i data-lucide="check"></i>
+          <span>${escapeHtml(r.text.slice(0, 52))}${r.text.length > 52 ? '…' : ''}</span>
+        </div>
+      `).join('')}
+    ` : `
+      <div class="dock-section-label">
+        <i data-lucide="info"></i>
+        Ещё нет правил
+      </div>
+      <div class="dock-compliance-note">
+        После 3 отредактированных CRO я предложу выучить ваш стиль из реальных правок. Это <strong>Learn Format</strong> — один раз за онбординг.
+      </div>
+    `}
+
+    <div class="dock-section-label">
+      <i data-lucide="history"></i>
+      Похожие CRO
+    </div>
+
+    <div class="dock-reference">
+      <div class="dock-reference-label">Предыдущий CRO</div>
+      <div class="dock-reference-title">Arthroscopie coiffe — Roux</div>
+      <div class="dock-reference-meta">25.03.2026 · та же процедура · reference only</div>
+    </div>
+
+    <div class="dock-reference">
+      <div class="dock-reference-label">Golden example</div>
+      <div class="dock-reference-title">Arthroscopie coiffe — Lefèvre (старый)</div>
+      <div class="dock-reference-meta">08.04.2026 · ⭐ отмечен как образец</div>
+    </div>
+
+    <div class="dock-compliance-note">
+      <strong>H1 safety:</strong> Dock помогает только с <strong>формой</strong> документа (стиль, структура, терминология). Он не предлагает диагнозы и не интерпретирует изображения. Clinical decision support — после сертификации MDR Class IIa.
+    </div>
+  `;
+}
+
+function renderDockDay1() {
+  return `
+    <div class="dock-section-label">
+      <i data-lucide="info"></i>
+      Что делает Dock
+    </div>
+
+    <div class="dock-compliance-note" style="background: var(--auru-primary-light); border-color: rgba(58,123,213,0.25); color: var(--auru-black);">
+      <strong>Dock появляется, когда появляется документ.</strong> Пока вы диктуете первый CRO, Dock тихо ждёт справа (56px rail). После первой диктовки он предложит помощь с формой документа.
+    </div>
+
+    <div class="dock-section-label">
+      <i data-lucide="layers"></i>
+      5 фаз рабочего дня
+    </div>
+
+    <div class="dock-action">
+      <div class="dock-action-icon"><i data-lucide="clipboard-list"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Brief · Pre-consult</div>
+        <div class="dock-action-desc">Reference похожих брифов</div>
+      </div>
+    </div>
+
+    <div class="dock-action">
+      <div class="dock-action-icon"><i data-lucide="mic"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Consultation · Live</div>
+        <div class="dock-action-desc">Transcript status, молчаливая запись</div>
+      </div>
+    </div>
+
+    <div class="dock-action">
+      <div class="dock-action-icon"><i data-lucide="file-text"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">CRO · Главный use case</div>
+        <div class="dock-action-desc">Rules, phrases, restructure, golden examples</div>
+      </div>
+    </div>
+
+    <div class="dock-action">
+      <div class="dock-action-icon"><i data-lucide="mail"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Courrier MT · Draft review</div>
+        <div class="dock-action-desc">Tone adjust, length</div>
+      </div>
+    </div>
+
+    <div class="dock-compliance-note">
+      <strong>Suivi · Заблокирован до MDR.</strong> Scores interpretation (Constant, UCLA) — это clinical decision support, требует сертификации Class IIa. Вы увидите его в V3 после CE marking.
+    </div>
+
+    <div class="dock-section-label">
+      <i data-lucide="shield-check"></i>
+      Безопасность
+    </div>
+
+    <div class="dock-compliance-note">
+      Dock <strong>молчит</strong> пока не уверен на 85%+. Максимум 3 интервенции в день. Вы можете свернуть Dock в любой момент (<i data-lucide="chevrons-right"></i>) или отключить полностью в Настройках.
+    </div>
+  `;
+}
+
+function renderDockPlayground() {
+  return `
+    <div class="dock-section-label">
+      <i data-lucide="sparkles"></i>
+      Learn Format status
+    </div>
+
+    <div class="dock-compliance-note" style="background: rgba(67,160,71,0.08); border-color: rgba(67,160,71,0.25); color: var(--auru-black);">
+      <strong>✓ Завершено.</strong> ${state.rules.length} правил применяются автоматически на каждом CRO. Правила редактируются на этом экране.
+    </div>
+
+    <div class="dock-section-label">
+      <i data-lucide="brain-circuit"></i>
+      Что я понял о вас
+    </div>
+
+    ${LEARNED_DEFAULT.map(l => `
+      <div class="dock-reference">
+        <div class="dock-reference-label">${escapeHtml(l.category)}</div>
+        <div class="dock-reference-title">${escapeHtml(l.fact)}</div>
+        <div class="dock-reference-meta">${escapeHtml(l.badge)}</div>
+      </div>
+    `).join('')}
+
+    <div class="dock-section-label">
+      <i data-lucide="shield"></i>
+      GDPR
+    </div>
+
+    <button class="dock-action">
+      <div class="dock-action-icon"><i data-lucide="download"></i></div>
+      <div class="dock-action-content">
+        <div class="dock-action-title">Экспорт профиля в PDF</div>
+        <div class="dock-action-desc">GDPR Art. 15 — right of access</div>
+      </div>
+    </button>
+  `;
+}
+
+// ============================================================
+// DOCK actions (from panel content)
+// ============================================================
+window.dockAction = function(action) {
+  const actionNames = {
+    'improve': 'Документ улучшен по правилам',
+    'phrases': 'Фразы-шаблоны добавлены',
+    'restructure': 'Структура применена: indication → geste → suites'
+  };
+  showToast(actionNames[action] || 'Действие выполнено', 'success');
+};
+
+// Rail button handlers
+document.querySelectorAll('.dock-rail-btn[data-phase]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.classList.contains('locked')) {
+      showToast('Suivi заблокирован до сертификации MDR Class IIa', 'info');
+      return;
+    }
+    const phase = btn.dataset.phase;
+    document.querySelectorAll('.dock-rail-btn[data-phase]').forEach(b => {
+      if (!b.classList.contains('locked')) b.classList.toggle('active', b === btn);
+    });
+    if (phase === 'cro') {
+      showScreen('cro');
+    } else {
+      showToast(`Phase: ${phase} — mock demo (открыт бы реальный экран)`, 'info');
+    }
+    // Toggle expand
+    state.dockExpanded = !state.dockExpanded;
+    saveState();
+    render();
+  });
+});
+
+document.getElementById('dockCloseBtn').addEventListener('click', () => {
+  state.dockExpanded = false;
+  saveState();
+  render();
+});
+
+document.getElementById('railProfileBtn').addEventListener('click', () => {
+  showScreen('playground');
+});
+
+// ============================================================
+// SCREEN: Dictation
+// ============================================================
+const micBtn = document.getElementById('micBtn');
+const recStatus = document.getElementById('recStatus');
+let recording = false;
+
+micBtn.addEventListener('click', () => {
+  if (recording) return;
+  recording = true;
+  micBtn.classList.add('recording');
+  recStatus.classList.add('visible');
+
+  setTimeout(() => {
+    micBtn.classList.remove('recording');
+    recStatus.classList.remove('visible');
+    recording = false;
+    showToast('Транскрипция готова. Открываю CRO…', 'info');
+    setTimeout(() => showScreen('cro'), 400);
+  }, 1800);
+});
+
+// ============================================================
+// SCREEN: CRO Editor
+// ============================================================
+function renderCroScreen() {
+  const template = CRO_TEMPLATES[Math.min(state.editCount, CRO_TEMPLATES.length - 1)];
+  document.getElementById('croNumber').textContent = state.editCount + 1;
+  document.getElementById('croDoc').innerHTML = template.body;
+  document.getElementById('editCountLabel').textContent = state.editCount;
+
+  if (state.rules.length > 0) {
+    document.getElementById('croConfidence').textContent = '98 %';
+  } else {
+    document.getElementById('croConfidence').textContent = '96 %';
+  }
+
+  const dots = document.querySelectorAll('#editDots .edit-counter-dot');
+  dots.forEach((dot, i) => dot.classList.toggle('filled', i < state.editCount));
+
+  // Show pulse badge if 3 edits reached but not yet used Learn Format
+  const pulse = document.getElementById('croPulse');
+  if (pulse) {
+    pulse.style.display = (state.editCount >= 3 && state.rules.length === 0) ? 'block' : 'none';
+  }
+}
+
+document.getElementById('approveCroBtn').addEventListener('click', () => {
+  state.editCount += 1;
+  state.croNumber += 1;
+  saveState();
+
+  if (state.editCount >= 3 && !state.learnToastShown && !state.learnToastDismissed && state.rules.length === 0) {
+    showToast(`CRO #${state.editCount} утверждён. 3 правки накоплены.`, 'success');
+    setTimeout(() => {
+      document.getElementById('learnToast').classList.add('visible');
+      state.learnToastShown = true;
+      saveState();
+    }, 600);
+  } else {
+    showToast(`CRO #${state.editCount} утверждён. Следующий пациент…`, 'success');
+    setTimeout(() => renderCroScreen(), 300);
+  }
+});
+
+document.getElementById('regenCroBtn').addEventListener('click', () => {
+  showToast('Документ перегенерирован', 'info');
+  renderCroScreen();
+});
+
+// ============================================================
+// Learn Format toast
+// ============================================================
+document.getElementById('learnYesBtn').addEventListener('click', () => {
+  document.getElementById('learnToast').classList.remove('visible');
+  state.extractedRules = EXTRACTION_CANDIDATES.map(r => ({ ...r }));
+  saveState();
+  setTimeout(() => showScreen('extract'), 200);
+});
+
+document.getElementById('learnLaterBtn').addEventListener('click', () => {
+  document.getElementById('learnToast').classList.remove('visible');
+  state.learnToastShown = false;
+  saveState();
+  showToast('Напомню позже', 'info');
+});
+
+document.getElementById('learnNeverBtn').addEventListener('click', () => {
+  document.getElementById('learnToast').classList.remove('visible');
+  state.learnToastDismissed = true;
+  saveState();
+  showToast('Больше не предложу это в этой сессии', 'info');
+});
+
+// ============================================================
+// SCREEN: Extract checklist
+// ============================================================
+function renderExtract() {
+  const rules = state.extractedRules || EXTRACTION_CANDIDATES.map(r => ({ ...r }));
+  const list = document.getElementById('extractList');
+  list.innerHTML = '';
+  rules.forEach(rule => {
+    const item = document.createElement('div');
+    item.className = 'rule-item' + (rule.checked ? ' checked' : '');
+    item.innerHTML = `
+      <div class="rule-checkbox"><i data-lucide="check"></i></div>
+      <div class="rule-content">
+        <div class="rule-text">${escapeHtml(rule.text)}</div>
+        <div class="rule-meta">${escapeHtml(rule.meta)}</div>
+      </div>
+    `;
+    item.addEventListener('click', () => {
+      rule.checked = !rule.checked;
+      state.extractedRules = rules;
+      saveState();
+      renderExtract();
+    });
+    list.appendChild(item);
+  });
+
+  const selected = rules.filter(r => r.checked).length;
+  document.getElementById('selectedCount').textContent = selected;
+  document.getElementById('extractApplyBtn').disabled = selected === 0;
+  lucide.createIcons();
+}
+
+document.getElementById('extractSkipBtn').addEventListener('click', () => {
+  showScreen('cro');
+  showToast('Вы можете применить правила позже', 'info');
+});
+
+document.getElementById('extractApplyBtn').addEventListener('click', () => {
+  const selected = (state.extractedRules || []).filter(r => r.checked);
+  state.rules = selected.map(r => ({ id: r.id, text: r.text, enabled: true }));
+  state.learned = LEARNED_DEFAULT.map(l => ({ ...l }));
+  state.extractedRules = null;
+  state.dockExpanded = true;
+  saveState();
+  showScreen('cro');
+  setTimeout(() => {
+    showToast(`Применено ${selected.length} правил. Dock теперь показывает ваш профиль.`, 'success');
+  }, 400);
+});
+
+// ============================================================
+// SCREEN: Playground
+// ============================================================
+function renderPlayground() {
+  const rulesList = document.getElementById('pgRulesList');
+  rulesList.innerHTML = '';
+  if (state.rules.length === 0) {
+    rulesList.innerHTML = '<div class="pg-empty">Нет правил. Пройдите Learn Format на экране CRO после 3 правок.</div>';
+  } else {
+    state.rules.forEach(rule => {
+      const el = document.createElement('div');
+      el.className = 'pg-rule' + (rule.enabled ? '' : ' disabled');
+      el.innerHTML = `
+        <button class="pg-toggle ${rule.enabled ? '' : 'off'}" data-id="${rule.id}"></button>
+        <div class="pg-rule-text">${escapeHtml(rule.text)}</div>
+      `;
+      rulesList.appendChild(el);
+    });
+  }
+  document.getElementById('rulesCountStatus').textContent = state.rules.length;
+  document.getElementById('rulesCountCaption').textContent = state.rules.length;
+
+  // Bind toggles
+  document.querySelectorAll('.pg-toggle[data-id]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id;
+      const rule = state.rules.find(r => r.id === id);
+      if (rule) {
+        rule.enabled = !rule.enabled;
+        saveState();
+        renderPlayground();
+        showToast(rule.enabled ? 'Правило включено' : 'Правило выключено', 'info');
+      }
+    };
+  });
+}
+
+// ============================================================
+// TOASTER
+// ============================================================
+function showToast(message, kind = 'success') {
+  const toaster = document.getElementById('toaster');
+  const toast = document.createElement('div');
+  toast.className = 'mini-toast ' + (kind || '');
+  const icon = kind === 'info' ? 'info' : 'check-circle';
+  toast.innerHTML = `<i data-lucide="${icon}"></i><span>${escapeHtml(message)}</span>`;
+  toaster.appendChild(toast);
+  lucide.createIcons();
+  setTimeout(() => {
+    toast.classList.add('hiding');
+    setTimeout(() => toast.remove(), 300);
+  }, 2800);
+}
+
+// ============================================================
+// DEV BAR
+// ============================================================
+document.querySelectorAll('.dev-jump').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const screen = btn.dataset.screen;
+    if (screen === 'extract' && !state.extractedRules) {
+      state.extractedRules = EXTRACTION_CANDIDATES.map(r => ({ ...r }));
+      saveState();
+    }
+    if (screen === 'playground' && state.rules.length === 0) {
+      state.rules = EXTRACTION_CANDIDATES
+        .filter(r => r.checked)
+        .map(r => ({ id: r.id, text: r.text, enabled: true }));
+      state.learned = LEARNED_DEFAULT.map(l => ({ ...l }));
+      saveState();
+    }
+    showScreen(screen);
+  });
+});
+
+document.getElementById('devReset').addEventListener('click', resetState);
+
+document.getElementById('topBack').addEventListener('click', () => {
+  if (state.currentScreen === 'cro') showScreen('day1');
+  else if (state.currentScreen === 'extract') showScreen('cro');
+  else if (state.currentScreen === 'playground') showScreen('cro');
+});
+
+// ============================================================
+// UTILS
+// ============================================================
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+render();
+lucide.createIcons();
+
+if (!localStorage.getItem(STORAGE_KEY + '_welcomed')) {
+  setTimeout(() => {
+    showToast('V2: Mon Copilote Dock справа — tryклик на phase иконку в rail', 'info');
+    localStorage.setItem(STORAGE_KEY + '_welcomed', '1');
+  }, 500);
+}
+</script>
+
+</body>
+</html>
