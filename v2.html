@@ -3,78 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AURU Mon Copilote V2 — Tri-panel + AI Chat</title>
+<title>AURU Mon Copilote V2 — Tri-panel + Chat-based Learn Format</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 <style>
 /* ============================================================
-   PRODUCTION DESIGN TOKENS (copied from web-ui/src/app/globals.css)
+   PRODUCTION DESIGN TOKENS (from web-ui/src/app/globals.css)
    ============================================================ */
 :root {
-  /* Backgrounds */
   --color-bg: #FFFFFF;
-  --color-bg-raised: #FFFFFF;
   --color-bg-surface: #FFFFFF;
   --color-bg-overlay: #F8F9FA;
   --color-bg-hover: #F3F4F6;
   --color-bg-active: #EBEDF0;
-  --color-bg-warm: #FFF8F0;
-
-  /* Borders */
   --color-border: rgba(0, 0, 0, 0.08);
-  --color-border-light: rgba(0, 0, 0, 0.05);
   --color-border-strong: rgba(0, 0, 0, 0.12);
-
-  /* Text */
   --color-text-primary: #1D1D1F;
   --color-text-secondary: #86868B;
   --color-text-tertiary: #AEAEB2;
-  --color-text-inverse: #FFFFFF;
-
-  /* Primary — Auru Blue */
   --color-primary: #3A7BD5;
   --color-primary-hover: #3272C8;
   --color-primary-light: #EEF4FC;
   --color-primary-50: #F4F8FD;
   --color-primary-100: #E1EDFA;
-  --color-primary-600: #2D62AA;
-
-  /* Semantic */
   --color-accent: #34C759;
   --color-accent-light: #F0FDF4;
   --color-error: #D4585C;
   --color-error-light: #FDF2F2;
   --color-warning: #FF9500;
   --color-warning-light: #FFFBF0;
-  --color-info: #5856D6;
-  --color-info-light: #F5F5FF;
-
-  /* AI purple */
   --color-ai: #AF52DE;
   --color-ai-light: #F9F0FF;
   --color-ai-bg: rgba(175, 82, 222, 0.06);
   --color-ai-border: rgba(175, 82, 222, 0.15);
-
-  /* Typography */
   --font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', monospace;
-
-  /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
-  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.05);
-  --shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
-
-  /* Radius */
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.15);
   --radius-sm: 6px;
   --radius: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -94,7 +67,7 @@ body {
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
 /* ============================================================
-   APP LAYOUT — Tri-panel
+   APP LAYOUT
    ============================================================ */
 .app {
   height: 100vh;
@@ -103,10 +76,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-bg-overlay);
 }
 
-/* Dev bar */
+/* ============================================================
+   DEV BAR
+   ============================================================ */
 .dev-bar {
   background: #1D1D1F;
-  color: var(--color-bg);
+  color: #FFFFFF;
   padding: 10px 24px;
   font-size: 12px;
   display: flex;
@@ -114,23 +89,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   justify-content: space-between;
   gap: 16px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .dev-bar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-
-.dev-bar-label {
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
+.dev-bar-label { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .dev-bar-label svg { width: 14px; height: 14px; }
 
 .dev-bar-badge {
   padding: 3px 8px;
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: #FFFFFF;
   border-radius: 4px;
   font-size: 10px;
   font-weight: 700;
@@ -149,10 +118,39 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .dev-bar-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
+.dev-btn {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-tertiary);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.dev-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+
+.dev-btn.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+.dev-btn-trigger {
+  background: rgba(175, 82, 222, 0.25);
+  color: #D87EFF;
+  border-color: rgba(175, 82, 222, 0.35);
+}
+
+.dev-btn-trigger:hover {
+  background: rgba(175, 82, 222, 0.4);
+  color: #FFFFFF;
+}
+
 .dev-v1-link {
   padding: 4px 10px;
   background: rgba(255, 255, 255, 0.12);
-  color: var(--color-bg);
+  color: #FFFFFF;
   border-radius: 5px;
   font-size: 11px;
   text-decoration: none;
@@ -172,7 +170,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .dev-reset svg { width: 11px; height: 11px; }
 
-/* Workspace — 3 columns */
+/* ============================================================
+   WORKSPACE — 3 columns
+   ============================================================ */
 .workspace {
   flex: 1;
   display: flex;
@@ -180,17 +180,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-bg-overlay);
 }
 
-.panel-resize {
-  width: 1px;
-  background: var(--color-border);
-  flex-shrink: 0;
-  cursor: col-resize;
-}
-
-.panel-resize:hover { background: rgba(58, 123, 213, 0.3); }
-
 /* ============================================================
-   LEFT PANEL — Patient Context (22% default)
+   LEFT PANEL — Patient Context
    ============================================================ */
 .left-panel {
   width: 280px;
@@ -203,10 +194,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   overflow-y: auto;
 }
 
-.left-panel-content {
-  padding: 24px;
-  flex: 1;
-}
+.left-panel-content { padding: 24px; flex: 1; }
 
 .back-link {
   display: inline-flex;
@@ -215,12 +203,35 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 13px;
   color: var(--color-text-secondary);
   text-decoration: none;
-  margin-bottom: 24px;
-  transition: color 0.15s;
+  margin-bottom: 20px;
+  background: none;
+  border: none;
+  padding: 0;
 }
 
 .back-link:hover { color: var(--color-text-primary); }
 .back-link svg { width: 14px; height: 14px; }
+
+.follow-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--color-accent-light);
+  border: 1px solid rgba(52, 199, 89, 0.2);
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  font-size: 11px;
+  color: #2E7D32;
+  line-height: 1.45;
+}
+
+.follow-notice svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
 
 .patient-name {
   font-size: 20px;
@@ -259,8 +270,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-text-tertiary);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 12px;
-  margin-top: 24px;
+  margin-bottom: 10px;
+  margin-top: 22px;
 }
 
 .history-item {
@@ -296,18 +307,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 6px;
   margin-top: 8px;
   font-weight: 500;
-  transition: all 0.15s;
 }
 
-.left-panel-action:hover {
-  background: var(--color-bg-hover);
-  border-color: var(--color-border-strong);
-}
-
+.left-panel-action:hover { background: var(--color-bg-hover); }
 .left-panel-action svg { width: 14px; height: 14px; }
 
 /* ============================================================
-   CENTER PANEL — Workspace (50%)
+   CENTER PANEL
    ============================================================ */
 .center-panel {
   flex: 1;
@@ -318,7 +324,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   overflow: hidden;
 }
 
-/* State switcher (production pattern) */
+/* State switcher header */
 .state-switcher {
   display: flex;
   align-items: center;
@@ -327,6 +333,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-bottom: 1px solid var(--color-border);
   background: rgba(248, 249, 250, 0.5);
   flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .state-switcher-label {
@@ -335,7 +343,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-weight: 500;
 }
 
-.state-pills { display: flex; align-items: center; gap: 6px; }
+.state-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .state-pill {
   display: inline-flex;
@@ -348,7 +356,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-text-secondary);
   background: transparent;
   border: 1px solid transparent;
-  transition: all 0.15s;
 }
 
 .state-pill:hover { background: var(--color-bg-hover); }
@@ -367,14 +374,39 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .state-pill.active .state-pill-key { opacity: 1; }
 
-/* Center content scrollable */
+.top-actions { display: flex; gap: 8px; align-items: center; }
+
+.top-action-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.top-action-btn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.top-action-btn.active {
+  background: rgba(58, 123, 213, 0.08);
+  color: var(--color-primary);
+}
+
+.top-action-btn svg { width: 13px; height: 13px; }
+
 .center-content {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
 }
 
-/* Page wrapper inside center panel */
+/* Page wrapper */
 .page {
   padding: 32px 40px;
   max-width: 760px;
@@ -423,7 +455,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .badge-ai svg { width: 12px; height: 12px; }
 
-/* AI disclaimer (production pattern) */
 .ai-disclaimer {
   display: flex;
   align-items: center;
@@ -438,14 +469,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-bottom: 24px;
 }
 
-.ai-disclaimer svg {
-  width: 13px;
-  height: 13px;
-  color: var(--color-ai);
-  flex-shrink: 0;
-}
+.ai-disclaimer svg { width: 13px; height: 13px; color: var(--color-ai); flex-shrink: 0; }
 
-/* Card (production card-apple pattern) */
+/* Cards */
 .card-apple {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -453,16 +479,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 20px;
   box-shadow: var(--shadow-sm);
   margin-bottom: 10px;
-  transition: box-shadow 0.2s var(--ease);
 }
 
-.card-apple:hover { box-shadow: var(--shadow-md); }
-
-.card-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
+.card-row { display: flex; align-items: flex-start; gap: 14px; }
 
 .card-icon-wrap {
   width: 36px;
@@ -476,11 +495,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-top: 2px;
 }
 
-.card-icon-wrap svg {
-  width: 18px;
-  height: 18px;
-  color: var(--color-primary);
-}
+.card-icon-wrap svg { width: 18px; height: 18px; color: var(--color-primary); }
 
 .card-content { flex: 1; min-width: 0; }
 
@@ -520,7 +535,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-text-secondary);
 }
 
-/* Confidence bar on report sections */
 .confidence-bar {
   margin-top: 12px;
   display: flex;
@@ -542,18 +556,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 100%;
   background: var(--color-accent);
   border-radius: 9999px;
-  transition: width 0.3s var(--ease);
 }
 
 .confidence-bar-fill.medium { background: var(--color-warning); }
 .confidence-bar-fill.low { background: var(--color-error); }
 
-/* Actions row */
 .page-actions {
   margin-top: 32px;
   display: flex;
   justify-content: center;
   gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .btn-primary {
@@ -562,11 +576,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 8px;
   padding: 13px 26px;
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: #FFFFFF;
   border-radius: var(--radius-2xl);
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.15s;
 }
 
 .btn-primary:hover { background: var(--color-primary-hover); }
@@ -583,14 +596,201 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: var(--radius-2xl);
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.15s;
 }
 
 .btn-secondary:hover { background: var(--color-bg-hover); }
 .btn-secondary svg { width: 16px; height: 16px; }
 
+/* Edit counter */
+.edit-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  padding: 8px 14px;
+  background: var(--color-bg-hover);
+  border-radius: 9999px;
+}
+
+.edit-counter-dots { display: flex; gap: 5px; }
+
+.edit-counter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+  transition: all 0.3s var(--ease);
+}
+
+.edit-counter-dot.filled { background: var(--color-primary); }
+
+/* Section confirm/edit actions */
+.section-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.section-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.section-btn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.section-btn.confirmed {
+  color: var(--color-accent);
+  background: var(--color-accent-light);
+  border-color: rgba(52, 199, 89, 0.25);
+}
+
+.section-btn svg { width: 12px; height: 12px; }
+
+/* Rule applied mini badge */
+.rule-applied-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--color-accent-light);
+  border: 1px solid rgba(52, 199, 89, 0.2);
+  border-radius: 9999px;
+  font-size: 10px;
+  color: #2E7D32;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.rule-applied-notice svg { width: 11px; height: 11px; }
+
 /* ============================================================
-   STATE B — Recording (waveform + mic)
+   DAY 1 — Zero config
+   ============================================================ */
+.day1-screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  text-align: center;
+}
+
+.mic-hero {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 48px rgba(58, 123, 213, 0.35);
+  margin-bottom: 36px;
+  position: relative;
+}
+
+.mic-hero::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px solid rgba(58, 123, 213, 0.3);
+}
+
+.mic-hero::after {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  border: 1px solid rgba(58, 123, 213, 0.15);
+}
+
+.mic-hero svg {
+  width: 64px;
+  height: 64px;
+  color: #FFFFFF;
+  stroke-width: 2;
+}
+
+.mic-hero.recording {
+  background: var(--color-error);
+  animation: pulseMic 1.2s ease-in-out infinite;
+}
+
+.mic-hero.recording::before { border-color: rgba(212, 88, 92, 0.3); }
+.mic-hero.recording::after { border-color: rgba(212, 88, 92, 0.15); }
+
+@keyframes pulseMic {
+  0%, 100% { box-shadow: 0 16px 48px rgba(212, 88, 92, 0.35); }
+  50% { box-shadow: 0 16px 56px rgba(212, 88, 92, 0.55); }
+}
+
+.day1-title {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.day1-sub {
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  max-width: 480px;
+  margin-bottom: 32px;
+  line-height: 1.55;
+}
+
+.day1-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.day1-hint svg { width: 14px; height: 14px; }
+
+.recording-status {
+  margin-top: -16px;
+  margin-bottom: 28px;
+  font-size: 14px;
+  color: var(--color-error);
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.recording-status.visible { display: inline-flex; }
+
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-error);
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ============================================================
+   STATE B Recording screen
    ============================================================ */
 .recording-screen {
   padding: 60px 40px;
@@ -600,7 +800,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   text-align: center;
 }
 
-.rec-mic {
+.rec-mic-mini {
   width: 120px;
   height: 120px;
   border-radius: 50%;
@@ -613,16 +813,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   animation: pulseMic 1.2s ease-in-out infinite;
 }
 
-.rec-mic svg {
-  width: 48px;
-  height: 48px;
-  color: var(--color-bg);
-}
-
-@keyframes pulseMic {
-  0%, 100% { box-shadow: 0 12px 32px rgba(212, 88, 92, 0.3); }
-  50% { box-shadow: 0 12px 40px rgba(212, 88, 92, 0.5); }
-}
+.rec-mic-mini svg { width: 48px; height: 48px; color: #FFFFFF; }
 
 .waveform {
   display: flex;
@@ -669,10 +860,297 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ============================================================
-   RIGHT PANEL — AI CHAT (persistent)
+   SETTINGS SCREEN
+   ============================================================ */
+.settings-page {
+  padding: 32px 40px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.settings-header {
+  margin-bottom: 24px;
+}
+
+.settings-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.settings-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.settings-mdr-banner {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 11px;
+  color: #B45309;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.settings-mdr-banner svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.settings-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.settings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-primary-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-card-icon svg { width: 18px; height: 18px; color: var(--color-primary); }
+
+.settings-card-title h4 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.settings-card-caption {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.settings-card-action {
+  font-size: 12px;
+  color: var(--color-primary);
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+}
+
+.settings-card-action:hover { background: var(--color-primary-light); }
+
+/* Rule item in settings */
+.set-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--color-bg-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+
+.set-rule:last-child { margin-bottom: 0; }
+.set-rule.disabled { opacity: 0.55; }
+
+.set-toggle {
+  width: 34px;
+  height: 20px;
+  background: var(--color-primary);
+  border-radius: 10px;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s var(--ease);
+}
+
+.set-toggle::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  top: 2px;
+  right: 2px;
+  transition: all 0.2s var(--ease);
+}
+
+.set-toggle.off { background: var(--color-text-tertiary); }
+.set-toggle.off::after { right: auto; left: 2px; }
+
+.set-rule-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+
+.set-rule-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.set-rule-btn {
+  padding: 6px;
+  color: var(--color-text-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+.set-rule-btn:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.set-rule-btn svg { width: 14px; height: 14px; }
+
+/* Examples grid */
+.set-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.set-example-card {
+  background: var(--color-bg-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.set-example-type {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.set-example-title {
+  font-size: 12px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.set-example-meta {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+}
+
+/* Learned accordion */
+.set-learned-category {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+
+.set-learned-category:first-child { margin-top: 0; }
+
+.set-learned-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--color-bg-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 6px;
+  gap: 12px;
+}
+
+.set-learned-item.hard-guard {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.set-learned-fact {
+  flex: 1;
+  font-size: 12px;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.set-fact-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.set-guard-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #B45309;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.set-learned-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.set-learned-btn {
+  padding: 5px 10px;
+  font-size: 11px;
+  background: #FFFFFF;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.set-learned-btn:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+
+.settings-gdpr {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.settings-gdpr .btn-secondary {
+  padding: 8px 14px;
+  font-size: 11px;
+  border-radius: var(--radius);
+}
+
+/* ============================================================
+   RIGHT PANEL — AI CHAT
    ============================================================ */
 .chat-panel {
-  width: 360px;
+  width: 380px;
   flex-shrink: 0;
   background: var(--color-bg-surface);
   border-left: 1px solid var(--color-border);
@@ -684,16 +1162,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .chat-header {
   padding: 16px 20px;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-surface);
   flex-shrink: 0;
 }
 
-.chat-header-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
+.chat-header-title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 
 .chat-header-icon {
   width: 32px;
@@ -707,11 +1179,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-shrink: 0;
 }
 
-.chat-header-icon svg {
-  width: 16px;
-  height: 16px;
-  color: var(--color-ai);
-}
+.chat-header-icon svg { width: 16px; height: 16px; color: var(--color-ai); }
 
 .chat-header-text { flex: 1; min-width: 0; }
 
@@ -731,7 +1199,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-top: 2px;
 }
 
-.chat-header-text .status-dot {
+.status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -750,13 +1218,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .chat-context svg { width: 12px; height: 12px; color: var(--color-primary); }
+.chat-context strong { color: var(--color-text-primary); font-weight: 500; }
 
-.chat-context strong {
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-/* Messages scroll area */
+/* Messages area */
 .chat-messages {
   flex: 1;
   overflow-y: auto;
@@ -772,28 +1236,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-text-tertiary);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 8px 0;
-  position: relative;
+  padding: 4px 0 0;
 }
 
-.chat-day-divider::before,
-.chat-day-divider::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 40px;
-  height: 1px;
-  background: var(--color-border);
-}
-
-.chat-day-divider::before { left: calc(50% - 90px); }
-.chat-day-divider::after { right: calc(50% - 90px); }
-
-/* AI message bubble */
+/* AI message */
 .msg-ai {
   display: flex;
   gap: 8px;
   align-items: flex-start;
+  animation: msgIn 0.25s var(--ease);
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .msg-ai-avatar {
@@ -808,11 +1264,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-shrink: 0;
 }
 
-.msg-ai-avatar svg {
-  width: 13px;
-  height: 13px;
-  color: var(--color-ai);
-}
+.msg-ai-avatar svg { width: 13px; height: 13px; color: var(--color-ai); }
 
 .msg-ai-content { flex: 1; min-width: 0; }
 
@@ -829,16 +1281,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-text-primary);
   background: var(--color-bg-overlay);
   border-radius: 12px 12px 12px 4px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--color-border);
 }
 
-.msg-ai-bubble strong { font-weight: 600; }
-
-.msg-ai-bubble em {
-  color: var(--color-text-secondary);
-  font-style: italic;
+.msg-ai-bubble.highlighted {
+  background: var(--color-ai-bg);
+  border-color: var(--color-ai-border);
 }
+
+.msg-ai-bubble strong { font-weight: 600; }
+.msg-ai-bubble em { color: var(--color-text-secondary); font-style: italic; }
 
 .msg-ai-bubble ul {
   margin: 8px 0 0 0;
@@ -850,37 +1303,139 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 12.5px;
 }
 
-.msg-ai-time {
-  font-size: 10px;
-  color: var(--color-text-tertiary);
-  margin-top: 4px;
-  padding-left: 2px;
+/* Chat action buttons (inside bubble) */
+.msg-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
 }
 
-/* User message bubble */
-.msg-user {
-  display: flex;
-  justify-content: flex-end;
+.msg-action-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 500;
+  background: #FFFFFF;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
 }
+
+.msg-action-btn:hover { background: var(--color-bg-hover); }
+
+.msg-action-btn.primary {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+.msg-action-btn.primary:hover { background: var(--color-primary-hover); }
+
+.msg-action-btn.subtle {
+  background: transparent;
+  color: var(--color-text-tertiary);
+  border: none;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+/* Chat checklist (interactive inside bubble) */
+.msg-checklist {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msg-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.msg-rule:hover { border-color: var(--color-text-tertiary); }
+
+.msg-rule.checked {
+  background: var(--color-primary-light);
+  border-color: rgba(58, 123, 213, 0.25);
+}
+
+.msg-rule-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-text-tertiary);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msg-rule.checked .msg-rule-checkbox {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.msg-rule-checkbox svg {
+  width: 11px;
+  height: 11px;
+  color: #FFFFFF;
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.msg-rule.checked .msg-rule-checkbox svg { opacity: 1; }
+
+.msg-rule-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}
+
+.msg-rule-meta {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+
+/* User message */
+.msg-user { display: flex; justify-content: flex-end; animation: msgIn 0.25s var(--ease); }
 
 .msg-user-bubble {
   max-width: 80%;
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: #FFFFFF;
   padding: 10px 14px;
   border-radius: 12px 12px 4px 12px;
   font-size: 13px;
   line-height: 1.5;
-  font-weight: 400;
 }
 
-.msg-user-time {
-  font-size: 10px;
-  color: var(--color-text-tertiary);
-  margin-top: 4px;
-  text-align: right;
-  padding-right: 2px;
+/* System message */
+.msg-system {
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-accent);
+  padding: 8px 14px;
+  background: var(--color-accent-light);
+  border: 1px solid rgba(52, 199, 89, 0.2);
+  border-radius: 9999px;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 90%;
+  animation: msgIn 0.25s var(--ease);
 }
+
+.msg-system svg { width: 12px; height: 12px; }
 
 /* Typing indicator */
 .typing-indicator {
@@ -909,7 +1464,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   30% { transform: scale(1.2); opacity: 1; }
 }
 
-/* Quick reply chips */
+/* Quick chips */
 .chat-chips {
   padding: 8px 20px 0;
   display: flex;
@@ -925,9 +1480,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: 9999px;
   font-size: 11.5px;
   color: var(--color-text-primary);
-  font-family: inherit;
   font-weight: 500;
-  transition: all 0.15s;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -943,9 +1496,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Chat input */
 .chat-input-wrap {
-  padding: 12px 16px 16px;
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--color-border);
-  background: var(--color-bg-surface);
   flex-shrink: 0;
 }
 
@@ -957,12 +1509,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 8px 8px 8px 14px;
-  transition: border-color 0.15s;
 }
 
-.chat-input-row:focus-within {
-  border-color: var(--color-primary);
-}
+.chat-input-row:focus-within { border-color: var(--color-primary); }
 
 .chat-input {
   flex: 1;
@@ -986,12 +1535,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 32px;
   border-radius: var(--radius);
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.15s;
 }
 
 .chat-send:hover { background: var(--color-primary-hover); }
@@ -1008,40 +1556,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .chat-footer a { color: var(--color-primary); text-decoration: none; }
 
-/* Edit / confirm section actions in report */
-.section-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.section-btn {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  background: var(--color-bg);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.section-btn:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-primary);
-}
-
-.section-btn.confirmed {
-  color: var(--color-accent);
-  background: var(--color-accent-light);
-  border-color: rgba(52, 199, 89, 0.25);
-}
-
-.section-btn svg { width: 12px; height: 12px; }
-
-/* Screen transitions */
+/* State content */
 .state-content { animation: fadeIn 0.3s var(--ease); }
 
 @keyframes fadeIn {
@@ -1049,34 +1564,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* Settings link top bar */
-.top-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.top-action-btn {
-  padding: 6px 12px;
-  border-radius: var(--radius);
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.top-action-btn:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-primary);
-}
-
-.top-action-btn svg { width: 13px; height: 13px; }
-
-/* Scrollbar styling */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
@@ -1097,11 +1585,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         <i data-lucide="terminal"></i>
         V2 MOCKUP
       </span>
-      <span class="dev-bar-badge">TRI-PANEL + CHAT</span>
-      <span class="dev-bar-state" id="devState">state: A · chat: open</span>
+      <span class="dev-bar-badge">TRI-PANEL + CHAT LEARN</span>
+      <span class="dev-bar-state" id="devState">state: day1</span>
     </div>
     <div class="dev-bar-nav">
       <a class="dev-v1-link" href="/v1">← V1</a>
+      <button class="dev-btn" data-state="day1">Day 1</button>
+      <button class="dev-btn" data-state="A">A</button>
+      <button class="dev-btn" data-state="B">B</button>
+      <button class="dev-btn" data-state="C">C</button>
+      <button class="dev-btn" data-state="D">D</button>
+      <button class="dev-btn" data-state="settings">⚙ Settings</button>
+      <button class="dev-btn dev-btn-trigger" id="devLearnTrigger">
+        ✨ Trigger Learn
+      </button>
       <button class="dev-reset" id="devReset">
         <i data-lucide="refresh-ccw"></i>
         Сброс
@@ -1109,16 +1606,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     </div>
   </div>
 
-  <!-- WORKSPACE — tri panel -->
-  <div class="workspace" id="workspace">
+  <!-- WORKSPACE -->
+  <div class="workspace">
 
-    <!-- ========== LEFT PANEL — Patient Context ========== -->
+    <!-- ========== LEFT PANEL ========== -->
     <aside class="left-panel">
       <div class="left-panel-content">
-        <a class="back-link" href="#">
+        <button class="back-link" onclick="showState('day1')">
           <i data-lucide="arrow-left"></i>
           Назад к расписанию
-        </a>
+        </button>
+
+        <div class="follow-notice" id="followNotice">
+          <i data-lucide="check-circle"></i>
+          <span><strong>20 CRO импортированы из Follow.fr</strong> — AURU использует их как эталон вашего стиля.</span>
+        </div>
 
         <h1 class="patient-name">Monsieur Lefèvre</h1>
         <p class="patient-info">54 года · D · Боль в правом плече</p>
@@ -1141,9 +1643,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
           <span>15.02.2026 — Первая консультация</span>
         </div>
 
-        <div class="overline">История болезни</div>
-        <div class="history-item" style="color: var(--color-text-tertiary);">См. полное досье</div>
-
         <div class="overline">Визуализация</div>
         <div class="history-item" style="color: var(--color-text-tertiary);">МРТ плеча · 28.02.2026</div>
 
@@ -1159,14 +1658,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
       </div>
     </aside>
 
-    <!-- ========== CENTER PANEL — Workspace ========== -->
+    <!-- ========== CENTER PANEL ========== -->
     <main class="center-panel">
 
-      <!-- State switcher (production pattern) -->
       <div class="state-switcher">
-        <span class="state-switcher-label">Prototype · Workflow state:</span>
+        <span class="state-switcher-label">Workflow state:</span>
         <div class="state-pills">
-          <button class="state-pill active" data-state="A">
+          <button class="state-pill" data-state="day1">
+            <span class="state-pill-key">0</span>
+            <span>Day 1</span>
+          </button>
+          <button class="state-pill" data-state="A">
             <span class="state-pill-key">A</span>
             <span>Brief</span>
           </button>
@@ -1184,18 +1686,36 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
           </button>
         </div>
         <div class="top-actions">
-          <button class="top-action-btn" onclick="openSettings()">
+          <button class="top-action-btn" data-state="settings" id="settingsBtn">
             <i data-lucide="settings"></i>
             Настройки
           </button>
         </div>
       </div>
 
-      <!-- Center content -->
       <div class="center-content">
 
+        <!-- ===== DAY 1 ===== -->
+        <div class="state-content" id="state-day1" style="display: none;">
+          <div class="day1-screen">
+            <button class="mic-hero" id="micHero">
+              <i data-lucide="mic"></i>
+            </button>
+            <div class="recording-status" id="recStatus">
+              <div class="recording-dot"></div>
+              Запись… (анализ голоса)
+            </div>
+            <h1 class="day1-title">Продиктуйте первый CRO</h1>
+            <p class="day1-sub">AURU научится вашему стилю, просто наблюдая, как вы работаете. Настраивать ничего не нужно.</p>
+            <div class="day1-hint">
+              <i data-lucide="zap"></i>
+              1 клик до первого документа. Ноль настроек.
+            </div>
+          </div>
+        </div>
+
         <!-- ===== STATE A: BRIEF ===== -->
-        <div class="state-content" id="state-A" style="display: block;">
+        <div class="state-content" id="state-A" style="display: none;">
           <div class="page">
             <div class="page-header">
               <div>
@@ -1213,7 +1733,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
             <div class="ai-disclaimer">
               <i data-lucide="sparkles"></i>
-              <span>Этот бриф сгенерирован ИИ на основе ответов пациента в предварительной анкете. Проверьте и подтвердите перед консультацией.</span>
+              <span>Бриф сгенерирован ИИ из ответов пациента в анкете. Проверьте перед консультацией.</span>
             </div>
 
             <div class="card-apple">
@@ -1222,18 +1742,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-content">
                   <h3 class="card-title">Профиль пациента</h3>
                   <div class="card-subs">
-                    <div class="card-sub">
-                      <span class="card-sub-label">Возраст</span>
-                      <span class="card-sub-value">54 года · мужчина</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Профессия</span>
-                      <span class="card-sub-value">Инженер-строитель, физический труд</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Доминирование</span>
-                      <span class="card-sub-value">Правша</span>
-                    </div>
+                    <div class="card-sub"><span class="card-sub-label">Возраст</span><span class="card-sub-value">54 года · мужчина</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Профессия</span><span class="card-sub-value">Инженер-строитель, физический труд</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Доминирование</span><span class="card-sub-value">Правша</span></div>
                   </div>
                 </div>
               </div>
@@ -1244,7 +1755,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-icon-wrap"><i data-lucide="stethoscope"></i></div>
                 <div class="card-content">
                   <h3 class="card-title">Причина визита</h3>
-                  <p class="card-text">Постоянная боль в правом плече в течение 8 месяцев, резистентная к консервативному лечению. Пациент работает в строительстве, боль усиливается при подъёме руки выше уровня плеча.</p>
+                  <p class="card-text">Постоянная боль в правом плече в течение 8 месяцев, резистентная к консервативному лечению. Усиливается при подъёме руки выше уровня плеча.</p>
                 </div>
               </div>
             </div>
@@ -1255,18 +1766,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-content">
                   <h3 class="card-title">Характер боли</h3>
                   <div class="card-subs">
-                    <div class="card-sub">
-                      <span class="card-sub-label">Интенсивность</span>
-                      <span class="card-sub-value">ВАШ 3/10 в покое, 7/10 в активном состоянии</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Тип</span>
-                      <span class="card-sub-value">Механический, с ночной составляющей</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Длительность</span>
-                      <span class="card-sub-value">8 месяцев, прогрессирующая</span>
-                    </div>
+                    <div class="card-sub"><span class="card-sub-label">Интенсивность</span><span class="card-sub-value">ВАШ 3/10 в покое, 7/10 в активном состоянии</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Тип</span><span class="card-sub-value">Механический, с ночной составляющей</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Длительность</span><span class="card-sub-value">8 месяцев, прогрессирующая</span></div>
                   </div>
                 </div>
               </div>
@@ -1277,23 +1779,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-icon-wrap"><i data-lucide="image"></i></div>
                 <div class="card-content">
                   <h3 class="card-title">Визуализация</h3>
-                  <p class="card-text">МРТ от 28.02.2026 — частичный разрыв сухожилия надостной мышцы (суставная поверхность), умеренный субакромиальный бурсит.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-apple">
-              <div class="card-row">
-                <div class="card-icon-wrap"><i data-lucide="heart"></i></div>
-                <div class="card-content">
-                  <h3 class="card-title">Релевантные антецеденты</h3>
-                  <p class="card-text">Отсутствуют значимые антецеденты. Принимает только Paracétamol по требованию.</p>
+                  <p class="card-text">МРТ от 28.02.2026 — частичный разрыв сухожилия надостной мышцы, субакромиальный бурсит.</p>
                 </div>
               </div>
             </div>
 
             <div class="page-actions">
-              <button class="btn-primary" onclick="switchState('B')">
+              <button class="btn-primary" onclick="showState('B')">
                 <i data-lucide="mic"></i>
                 Начать запись
               </button>
@@ -1304,15 +1796,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         <!-- ===== STATE B: RECORDING ===== -->
         <div class="state-content" id="state-B" style="display: none;">
           <div class="recording-screen">
-            <div class="rec-mic">
-              <i data-lucide="mic"></i>
-            </div>
+            <div class="rec-mic-mini"><i data-lucide="mic"></i></div>
             <div class="waveform" id="waveform"></div>
             <div class="rec-title">Запись консультации</div>
             <div class="rec-duration" id="recDuration">00:01:47</div>
-            <button class="rec-stop-btn" onclick="stopRecording()">
-              Остановить и сгенерировать
-            </button>
+            <button class="rec-stop-btn" onclick="showState('C')">Остановить и сгенерировать</button>
           </div>
         </div>
 
@@ -1321,10 +1809,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
           <div class="page">
             <div class="page-header">
               <div>
-                <div class="page-title">Отчёт о консультации</div>
+                <div class="page-title">Отчёт о консультации <span id="rulesAppliedBadge"></span></div>
                 <div class="page-subtitle">
                   <i data-lucide="clock"></i>
-                  Сгенерировано · 11.04.2026 10:18
+                  Пациент: <span id="stateCPatient">Monsieur Lefèvre</span> · CRO #<span id="stateCCroNum">1</span>
                 </div>
               </div>
               <span class="badge-ai">
@@ -1335,7 +1823,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
             <div class="ai-disclaimer">
               <i data-lucide="sparkles"></i>
-              <span>Отчёт сгенерирован ИИ на основе транскрипции. Врач обязан проверить и подтвердить содержание перед подписанием. ИИ не ставит диагнозы.</span>
+              <span>Отчёт сгенерирован ИИ. Врач обязан проверить содержание перед подписанием. AURU не ставит диагнозы.</span>
             </div>
 
             <div class="card-apple">
@@ -1343,23 +1831,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-icon-wrap"><i data-lucide="clipboard-list"></i></div>
                 <div class="card-content">
                   <h3 class="card-title">Анамнез заболевания</h3>
-                  <p class="card-text">Постоянная боль в правом плече в течение 8 месяцев, резистентная к консервативному лечению. Работает в строительстве. Боль усиливается при подъёме руки.</p>
+                  <p class="card-text">Постоянная боль в правом плече 8 месяцев, резистентная к консервативному лечению. Работает в строительстве.</p>
                   <div class="confidence-bar">
                     <span>Уверенность</span>
-                    <div class="confidence-bar-track">
-                      <div class="confidence-bar-fill" style="width: 96%;"></div>
-                    </div>
+                    <div class="confidence-bar-track"><div class="confidence-bar-fill" style="width: 96%;"></div></div>
                     <span>96%</span>
                   </div>
                   <div class="section-actions">
-                    <button class="section-btn confirmed">
-                      <i data-lucide="check"></i>
-                      Подтверждено
-                    </button>
-                    <button class="section-btn">
-                      <i data-lucide="edit-3"></i>
-                      Изменить
-                    </button>
+                    <button class="section-btn confirmed"><i data-lucide="check"></i> Подтверждено</button>
+                    <button class="section-btn"><i data-lucide="edit-3"></i> Изменить</button>
                   </div>
                 </div>
               </div>
@@ -1370,46 +1850,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-icon-wrap"><i data-lucide="stethoscope"></i></div>
                 <div class="card-content">
                   <h3 class="card-title">Клиническое обследование</h3>
-                  <p class="card-text">Ограничение активного отведения до 120°, боль при сопротивлении внешней ротации. Положительный тест Джоба. Отрицательный тест Патте. Положительный тест скорости.</p>
+                  <p class="card-text">Ограничение активного отведения до 120°, боль при сопротивлении внешней ротации. Положительный тест Джоба.</p>
                   <div class="confidence-bar">
                     <span>Уверенность</span>
-                    <div class="confidence-bar-track">
-                      <div class="confidence-bar-fill medium" style="width: 82%;"></div>
-                    </div>
+                    <div class="confidence-bar-track"><div class="confidence-bar-fill medium" style="width: 82%;"></div></div>
                     <span>82%</span>
                   </div>
                   <div class="section-actions">
-                    <button class="section-btn">
-                      <i data-lucide="check"></i>
-                      Подтвердить
-                    </button>
-                    <button class="section-btn">
-                      <i data-lucide="edit-3"></i>
-                      Изменить
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-apple">
-              <div class="card-row">
-                <div class="card-icon-wrap"><i data-lucide="image"></i></div>
-                <div class="card-content">
-                  <h3 class="card-title">Визуализация</h3>
-                  <p class="card-text">МРТ от 28.02.2026 — частичный разрыв сухожилия надостной мышцы (суставная поверхность), умеренный субакромиальный бурсит.</p>
-                  <div class="confidence-bar">
-                    <span>Уверенность</span>
-                    <div class="confidence-bar-track">
-                      <div class="confidence-bar-fill" style="width: 99%;"></div>
-                    </div>
-                    <span>99%</span>
-                  </div>
-                  <div class="section-actions">
-                    <button class="section-btn confirmed">
-                      <i data-lucide="check"></i>
-                      Подтверждено
-                    </button>
+                    <button class="section-btn"><i data-lucide="check"></i> Подтвердить</button>
+                    <button class="section-btn"><i data-lucide="edit-3"></i> Изменить</button>
                   </div>
                 </div>
               </div>
@@ -1420,37 +1869,33 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
                 <div class="card-icon-wrap"><i data-lucide="help-circle"></i></div>
                 <div class="card-content">
                   <h3 class="card-title">Обсуждение и решение</h3>
-                  <p class="card-text">Продолжить консервативное лечение с усиленной проприоцептивной реабилитацией. Предлагается субакромиальная инъекция кортикостероида. Контрольный осмотр через 6 недель.</p>
+                  <p class="card-text">Продолжить консервативное лечение с усиленной проприоцептивной реабилитацией. Контроль через 6 недель.</p>
                   <div class="confidence-bar">
                     <span>Уверенность</span>
-                    <div class="confidence-bar-track">
-                      <div class="confidence-bar-fill medium" style="width: 74%;"></div>
-                    </div>
+                    <div class="confidence-bar-track"><div class="confidence-bar-fill medium" style="width: 74%;"></div></div>
                     <span>74%</span>
                   </div>
                   <div class="section-actions">
-                    <button class="section-btn">
-                      <i data-lucide="check"></i>
-                      Подтвердить
-                    </button>
-                    <button class="section-btn">
-                      <i data-lucide="edit-3"></i>
-                      Изменить
-                    </button>
+                    <button class="section-btn"><i data-lucide="check"></i> Подтвердить</button>
+                    <button class="section-btn"><i data-lucide="edit-3"></i> Изменить</button>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="page-actions">
-              <button class="btn-primary" onclick="switchState('D')">
+              <button class="btn-primary" onclick="signAndNext()">
                 <i data-lucide="pen-line"></i>
-                Подписать отчёт
+                Подписать и следующий
               </button>
-              <button class="btn-secondary">
-                <i data-lucide="download"></i>
-                Скачать PDF
-              </button>
+              <div class="edit-counter">
+                <span>Правок сегодня: <span id="editCountLabel">0</span>/3</span>
+                <div class="edit-counter-dots" id="editDots">
+                  <div class="edit-counter-dot"></div>
+                  <div class="edit-counter-dot"></div>
+                  <div class="edit-counter-dot"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1460,10 +1905,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
           <div class="page">
             <div class="page-header">
               <div>
-                <div class="page-title">Консультация завершена</div>
+                <div class="page-title">День завершён</div>
                 <div class="page-subtitle">
                   <i data-lucide="check-circle-2"></i>
-                  Подписано · 11.04.2026 10:34
+                  Все CRO подписаны · 11.04.2026
                 </div>
               </div>
             </div>
@@ -1472,35 +1917,89 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
               <div class="card-row">
                 <div class="card-icon-wrap"><i data-lucide="file-text"></i></div>
                 <div class="card-content">
-                  <h3 class="card-title">Документы сгенерированы</h3>
+                  <h3 class="card-title">Документы сегодняшнего дня</h3>
                   <div class="card-subs">
-                    <div class="card-sub">
-                      <span class="card-sub-label">CRO</span>
-                      <span class="card-sub-value">✓ Отправлено в Follow.fr</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Courrier MT</span>
-                      <span class="card-sub-value">✓ Сгенерировано — ожидает отправки</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Ordonnance</span>
-                      <span class="card-sub-value">✓ Предписание — Paracétamol, physiothérapie</span>
-                    </div>
-                    <div class="card-sub">
-                      <span class="card-sub-label">Fiche kiné</span>
-                      <span class="card-sub-value">✓ Протокол реабилитации</span>
-                    </div>
+                    <div class="card-sub"><span class="card-sub-label">CRO</span><span class="card-sub-value">✓ 3 отчёта в Follow.fr</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Courrier MT</span><span class="card-sub-value">✓ 3 письма сгенерировано</span></div>
+                    <div class="card-sub"><span class="card-sub-label">Ordonnance</span><span class="card-sub-value">✓ Предписания готовы</span></div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="page-actions">
-              <button class="btn-primary" onclick="switchState('A')">
+              <button class="btn-primary" onclick="showState('day1')">
                 <i data-lucide="arrow-left"></i>
-                Следующий пациент
+                Вернуться к расписанию
               </button>
             </div>
+          </div>
+        </div>
+
+        <!-- ===== SETTINGS ===== -->
+        <div class="state-content" id="state-settings" style="display: none;">
+          <div class="settings-page">
+            <div class="settings-header">
+              <div class="settings-title">Настройки персонализации</div>
+              <div class="settings-subtitle">Здесь живёт всё, что AURU выучил про ваш стиль. Это архив, вы сюда заходите редко — обычно 1-2 раза в месяц для проверки.</div>
+              <div class="settings-mdr-banner">
+                <i data-lucide="shield"></i>
+                <span><strong>H1 безопасность:</strong> AURU помогает с формой документа (стиль, структура, терминология), но не с содержанием диагноза. Clinical decision support доступен после сертификации MDR Class IIa.</span>
+              </div>
+            </div>
+
+            <!-- Rules -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="settings-card-title">
+                  <div class="settings-card-icon"><i data-lucide="list-checks"></i></div>
+                  <div>
+                    <h4>Мои правила</h4>
+                    <div class="settings-card-caption"><span id="setRulesCount">5</span> правил · применяются ко всем типам документов</div>
+                  </div>
+                </div>
+                <button class="settings-card-action">+ Добавить правило</button>
+              </div>
+              <div id="setRulesList"></div>
+            </div>
+
+            <!-- Examples -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="settings-card-title">
+                  <div class="settings-card-icon"><i data-lucide="files"></i></div>
+                  <div>
+                    <h4>Мои примеры CRO</h4>
+                    <div class="settings-card-caption">20 документов автоимпортированы из Follow.fr</div>
+                  </div>
+                </div>
+                <button class="settings-card-action">+ Загрузить</button>
+              </div>
+              <div class="set-examples-grid" id="setExamplesGrid"></div>
+            </div>
+
+            <!-- Learned -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div class="settings-card-title">
+                  <div class="settings-card-icon"><i data-lucide="brain-circuit"></i></div>
+                  <div>
+                    <h4>Что я понял о вас</h4>
+                    <div class="settings-card-caption">Наблюдения AURU · сгруппировано по категориям</div>
+                  </div>
+                </div>
+              </div>
+              <div id="setLearnedList"></div>
+
+              <div class="settings-gdpr">
+                <span>Вы можете экспортировать все выученные данные в PDF по GDPR Art. 15.</span>
+                <button class="btn-secondary" onclick="notifyAction('PDF профиль сгенерирован')">
+                  <i data-lucide="download"></i>
+                  Экспорт в PDF
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -1512,9 +2011,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
       <div class="chat-header">
         <div class="chat-header-title">
-          <div class="chat-header-icon">
-            <i data-lucide="sparkles"></i>
-          </div>
+          <div class="chat-header-icon"><i data-lucide="sparkles"></i></div>
           <div class="chat-header-text">
             <h3>Mon Copilote</h3>
             <div class="status">
@@ -1525,35 +2022,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
         </div>
         <div class="chat-context">
           <i data-lucide="focus"></i>
-          <span>Контекст: <strong id="chatContext">Brief · Monsieur Lefèvre</strong></span>
+          <span>Контекст: <strong id="chatContext">Day 1</strong></span>
         </div>
       </div>
 
-      <div class="chat-messages" id="chatMessages">
-        <!-- Messages rendered by JS -->
-      </div>
+      <div class="chat-messages" id="chatMessages"></div>
 
-      <!-- Quick chips -->
-      <div class="chat-chips" id="chatChips">
-        <!-- Chips rendered by JS -->
-      </div>
+      <div class="chat-chips" id="chatChips"></div>
 
-      <!-- Input -->
       <div class="chat-input-wrap">
         <div class="chat-input-row">
-          <textarea
-            class="chat-input"
-            id="chatInput"
-            placeholder="Напишите AURU или выберите подсказку выше…"
-            rows="1"
-          ></textarea>
-          <button class="chat-send" id="chatSend" disabled>
-            <i data-lucide="send-horizontal"></i>
-          </button>
+          <textarea class="chat-input" id="chatInput" placeholder="Спросите AURU…" rows="1"></textarea>
+          <button class="chat-send" id="chatSend" disabled><i data-lucide="send-horizontal"></i></button>
         </div>
         <div class="chat-footer">
-          AURU — documentation companion · помогает с формой документа, не с диагнозом<br>
-          <a href="#" onclick="openSettings(); return false;">Настройки · Правила · Что AURU знает обо мне</a>
+          AURU — documentation companion. Помогает с формой, не с диагнозом.<br>
+          <a href="#" onclick="showState('settings'); return false;">Настройки · правила · учёное</a>
         </div>
       </div>
 
@@ -1566,16 +2050,127 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 // ============================================================
 // STATE
 // ============================================================
-const STORAGE_KEY = 'auru_v2_tripanel_mockup';
+const STORAGE_KEY = 'auru_v2_chatlearn_mockup';
 
 const DEFAULT_STATE = {
-  currentState: 'A',
+  currentState: 'day1',
+  editCount: 0,
+  rulesApplied: false,
+  rules: [
+    { id: 'r1', text: 'Использовать «patient», а не «malade»', enabled: true, pending: true },
+    { id: 'r2', text: 'Структура CRO: indication → geste → suites opératoires', enabled: true, pending: true },
+    { id: 'r3', text: 'Не включать Antécédents без релевантного анамнеза', enabled: true, pending: true },
+    { id: 'r4', text: 'Подписывать «Dr Brassart, Chir. Orth.»', enabled: true, pending: true },
+    { id: 'r5', text: 'Короткие предложения (~14 слов)', enabled: true, pending: true },
+  ],
+  learnFormatTriggered: false,
+  learnFormatCompleted: false,
   messages: {
+    day1: [],
     A: [],
     B: [],
     C: [],
     D: [],
+    settings: [],
   },
+};
+
+const EXTRACTION_CANDIDATES = [
+  { id: 'r1', text: 'Использовать «patient», а не «malade»', meta: 'Найдено в 3 из 3 CRO · уверенность 98%', checked: true },
+  { id: 'r2', text: 'Структура: indication → geste → suites opératoires', meta: 'Найдено в 3 из 3 CRO · уверенность 92%', checked: true },
+  { id: 'r3', text: 'Не включать Antécédents без повода', meta: 'Найдено в 2 из 3 CRO · уверенность 76%', checked: true },
+  { id: 'r4', text: 'Подписывать «Dr Brassart, Chir. Orth.»', meta: 'Найдено в 3 из 3 CRO · уверенность 100%', checked: true },
+  { id: 'r5', text: 'Короткие предложения (~14 слов)', meta: 'Статистика · уверенность 81%', checked: true },
+  { id: 'r6', text: 'Упоминать анестезиолога в начале CRO', meta: 'Найдено в 1 из 3 · уверенность 48%', checked: false },
+];
+
+const LEARNED_DATA = [
+  { id: 'l1', category: 'Терминология', fact: 'Вы используете «ténodèse» вместо «ténotomie» (11 раз)', badge: 'Применено в 87%', badgeKind: 'fact' },
+  { id: 'l2', category: 'Терминология', fact: 'Вы пишете «coiffe», а не «rotator cuff»', badge: 'Применено в 100%', badgeKind: 'fact' },
+  { id: 'l3', category: 'Стиль', fact: 'Предпочитаете короткие предложения (среднее 14 слов)', badge: 'Применено в 73%', badgeKind: 'fact' },
+  { id: 'l4', category: 'Формат', fact: 'Вы удаляете «Antécédents» в 64% CRO', badge: '⚠ Обязательный раздел CCAM', badgeKind: 'guard' },
+  { id: 'l5', category: 'Клинические предпочтения', fact: 'Упоминаете анестезиолога в начале CRO (92%)', badge: 'Применено в 92%', badgeKind: 'fact' },
+];
+
+const EXAMPLES_DATA = [
+  { type: 'CRO', title: 'Arthroscopie coiffe — Lefèvre', meta: '08.04.2026 · ⭐ образец' },
+  { type: 'CRO', title: 'Latarjet — Dubois', meta: '05.04.2026' },
+  { type: 'Consultation', title: 'Tendinopathie — Moreau', meta: '03.04.2026' },
+  { type: 'CRO', title: 'Prothèse épaule — Petit', meta: '01.04.2026' },
+  { type: 'Courrier MT', title: 'Confrère Dr. Martin', meta: '28.03.2026' },
+  { type: 'CRO', title: 'Arthroscopie coiffe — Roux', meta: '25.03.2026' },
+];
+
+const STATE_CONTEXT = {
+  day1: 'Day 1 · Первый день',
+  A: 'Brief · Monsieur Lefèvre',
+  B: 'Запись · consultation',
+  C: 'CRO · Monsieur Lefèvre',
+  D: 'День завершён',
+  settings: 'Настройки персонализации',
+};
+
+const SEED_MESSAGES = {
+  day1: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p>Добро пожаловать. Я слева в чате — помогаю с формой документов в течение дня. Ничего не настраивайте — просто начните работу, я сам пойму ваш стиль через 2-3 CRO.</p>'
+    }
+  ],
+  A: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p>Я подготовил бриф по Monsieur Lefèvre из его ответов в анкете. Всё консистентно с МРТ. Спросите меня что угодно о пациенте.</p>'
+    }
+  ],
+  B: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p><strong>Слушаю консультацию.</strong> Транскрибирую в реальном времени.</p><p style="margin-top: 6px; color: var(--color-text-tertiary);"><em>Не вмешиваюсь пока идёт запись.</em></p>'
+    }
+  ],
+  C: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p>Отчёт готов. Есть 2 секции с уверенностью ниже 85% — имеет смысл проверить.</p>'
+    }
+  ],
+  D: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p>3 CRO, courrier MT, ordonnance — всё готово и в Follow.fr. Хорошего вечера, Dr. Brassart.</p>'
+    }
+  ],
+  settings: [
+    {
+      role: 'ai',
+      name: 'Mon Copilote',
+      html: '<p>Вы на странице настроек — здесь всё что я выучил о вас. Редактируйте, удаляйте, экспортируйте в PDF. Всё ваше.</p>'
+    }
+  ],
+};
+
+const CHIPS_PER_STATE = {
+  day1: [],
+  A: [
+    { icon: 'help-circle', text: 'Что важно обсудить?' },
+    { icon: 'alert-triangle', text: 'Красные флаги' },
+  ],
+  B: [],
+  C: [
+    { icon: 'sparkles', text: 'Улучшить структуру' },
+    { icon: 'type', text: 'Короче' },
+    { icon: 'history', text: 'Похожие CRO' },
+  ],
+  D: [
+    { icon: 'mail', text: 'Проверить courrier MT' },
+  ],
+  settings: [],
 };
 
 let state = loadState();
@@ -1585,7 +2180,7 @@ function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      return { ...DEFAULT_STATE, ...parsed, messages: { ...DEFAULT_STATE.messages, ...(parsed.messages || {}) } };
+      return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1600,77 +2195,12 @@ function resetState() {
   saveState();
   seedMessages();
   render();
+  notifyAction('Состояние сброшено');
 }
-
-// ============================================================
-// CHAT MESSAGES — preset per state
-// ============================================================
-const SEED_MESSAGES = {
-  A: [
-    {
-      role: 'ai',
-      name: 'Mon Copilote',
-      time: 'Сейчас',
-      html: `<p>Я подготовил бриф по Monsieur Lefèvre из его ответов в анкете. Всё выглядит консистентно с предыдущей МРТ.</p><p style="margin-top: 6px;"><em>Если хотите — могу подсветить пункты, где пациент отвечал неуверенно.</em></p>`
-    }
-  ],
-  B: [
-    {
-      role: 'ai',
-      name: 'Mon Copilote',
-      time: 'Сейчас',
-      html: `<p><strong>Слушаю консультацию.</strong> Транскрибирую в реальном времени.</p><p style="margin-top: 6px; color: var(--color-text-tertiary);"><em>Не вмешиваюсь пока идёт запись. Результат будет в отчёте.</em></p>`
-    }
-  ],
-  C: [
-    {
-      role: 'ai',
-      name: 'Mon Copilote',
-      time: 'Сейчас',
-      html: `<p>Отчёт готов. Я применил ваши стандартные правила:</p><ul><li>«patient» вместо «malade»</li><li>Структура: indication → examen → suites</li><li>Подпись в конце</li></ul><p style="margin-top: 6px;">Есть 2 секции с уверенностью ниже 85% — стоит проверить.</p>`
-    }
-  ],
-  D: [
-    {
-      role: 'ai',
-      name: 'Mon Copilote',
-      time: 'Сейчас',
-      html: `<p><strong>Готово.</strong> CRO отправлен в Follow.fr, courrier MT и ordonnance сгенерированы. Протокол реабилитации готов для передачи kinésithérapeute.</p><p style="margin-top: 6px;"><em>Я научился 2 новым деталям вашего стиля из этой консультации — покажу в воскресном дайджесте.</em></p>`
-    }
-  ],
-};
-
-const CHIPS_PER_STATE = {
-  A: [
-    { icon: 'help-circle', text: 'Что важно обсудить?' },
-    { icon: 'alert-triangle', text: 'Красные флаги' },
-    { icon: 'history', text: 'Похожие пациенты' },
-  ],
-  B: [
-    { icon: 'info', text: 'Проверить транскрипт' },
-  ],
-  C: [
-    { icon: 'sparkles', text: 'Улучшить структуру' },
-    { icon: 'type', text: 'Короче' },
-    { icon: 'zap', text: 'Применить все правила' },
-    { icon: 'history', text: 'Как в прошлом CRO' },
-  ],
-  D: [
-    { icon: 'mail', text: 'Проверить courrier MT' },
-    { icon: 'download', text: 'Скачать пакет PDF' },
-  ],
-};
-
-const STATE_CONTEXT = {
-  A: 'Brief · Monsieur Lefèvre',
-  B: 'Запись · consultation',
-  C: 'CRO · Monsieur Lefèvre',
-  D: 'Завершено · 4 документа',
-};
 
 function seedMessages() {
   Object.keys(SEED_MESSAGES).forEach(key => {
-    if (state.messages[key].length === 0) {
+    if (!state.messages[key] || state.messages[key].length === 0) {
       state.messages[key] = SEED_MESSAGES[key].map(m => ({ ...m }));
     }
   });
@@ -1678,46 +2208,212 @@ function seedMessages() {
 }
 
 // ============================================================
-// RENDER
+// SCREEN ROUTER
 // ============================================================
-function switchState(newState) {
+function showState(newState) {
   state.currentState = newState;
   saveState();
   render();
 }
 
+window.showState = showState;
+
 function render() {
-  // Hide all states
+  // Hide all screens
   document.querySelectorAll('.state-content').forEach(el => el.style.display = 'none');
   const target = document.getElementById('state-' + state.currentState);
   if (target) target.style.display = 'block';
 
-  // Update state switcher pills
+  // Update state pills
   document.querySelectorAll('.state-pill').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.state === state.currentState);
   });
 
-  // Update chat context badge
-  document.getElementById('chatContext').textContent = STATE_CONTEXT[state.currentState];
+  // Update dev buttons
+  document.querySelectorAll('.dev-btn[data-state]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.state === state.currentState);
+  });
 
-  // Render chat messages
+  // Settings button active
+  const settingsBtn = document.getElementById('settingsBtn');
+  if (settingsBtn) settingsBtn.classList.toggle('active', state.currentState === 'settings');
+
+  // Chat context
+  document.getElementById('chatContext').textContent = STATE_CONTEXT[state.currentState] || state.currentState;
+
+  // Render chat
   renderMessages();
-
-  // Render chips
   renderChips();
 
+  // Per-state render
+  if (state.currentState === 'C') renderStateC();
+  if (state.currentState === 'settings') renderSettings();
+
   // Dev state
-  document.getElementById('devState').textContent =
-    `state: ${state.currentState} · chat: ${state.messages[state.currentState].length} msgs`;
+  const rulesStatus = state.learnFormatCompleted ? `${state.rules.filter(r => r.enabled).length} rules applied` : 'no rules yet';
+  document.getElementById('devState').textContent = `state: ${state.currentState} · edits: ${state.editCount} · ${rulesStatus}`;
 
   lucide.createIcons();
 }
 
+// ============================================================
+// STATE C — Report with edit counter
+// ============================================================
+const PATIENTS = ['Monsieur Lefèvre', 'Madame Dubois', 'Monsieur Moreau', 'Madame Petit', 'Monsieur Roux'];
+
+function renderStateC() {
+  const idx = Math.min(state.editCount, PATIENTS.length - 1);
+  document.getElementById('stateCPatient').textContent = PATIENTS[idx];
+  document.getElementById('stateCCroNum').textContent = state.editCount + 1;
+  document.getElementById('editCountLabel').textContent = state.editCount;
+
+  const dots = document.querySelectorAll('#editDots .edit-counter-dot');
+  dots.forEach((dot, i) => dot.classList.toggle('filled', i < state.editCount));
+
+  // Rules applied badge
+  const badge = document.getElementById('rulesAppliedBadge');
+  if (state.learnFormatCompleted && state.rules.some(r => r.enabled)) {
+    const count = state.rules.filter(r => r.enabled).length;
+    badge.innerHTML = `<span class="rule-applied-notice"><i data-lucide="sparkles"></i> ${count} ваших правил применено</span>`;
+    lucide.createIcons();
+  } else {
+    badge.innerHTML = '';
+  }
+}
+
+window.signAndNext = function() {
+  state.editCount += 1;
+  saveState();
+
+  if (state.editCount >= 3 && !state.learnFormatTriggered && !state.learnFormatCompleted) {
+    // Trigger Learn Format in chat
+    state.learnFormatTriggered = true;
+    saveState();
+    renderStateC();
+    notifyAction(`CRO #${state.editCount} подписан. 3 правки накоплены.`);
+    setTimeout(() => pushLearnFormatTrigger(), 800);
+  } else if (state.editCount >= PATIENTS.length) {
+    showState('D');
+  } else {
+    notifyAction(`CRO #${state.editCount} подписан. Следующий пациент…`);
+    renderStateC();
+  }
+};
+
+// ============================================================
+// LEARN FORMAT — via chat messages
+// ============================================================
+function pushLearnFormatTrigger() {
+  if (state.currentState !== 'C') showState('C');
+
+  // Add trigger message to chat
+  state.messages.C.push({
+    role: 'ai',
+    name: 'Mon Copilote',
+    type: 'trigger',
+    html: `<p>✨ Привет. Я заметил как вы работаете.</p><p style="margin-top: 6px;">За эту неделю вы правили <strong>3 CRO</strong> — я увидел повторяющиеся паттерны: термин «patient», структура indication → geste → suites, подпись в конце.</p><p style="margin-top: 6px;">Хотите я запомню ваш стиль, чтобы следующий CRO был сразу в нём?</p>`,
+    actions: [
+      { label: 'Да, покажи что ты понял', action: 'showChecklist', primary: true },
+      { label: 'Позже', action: 'dismissLearn' }
+    ],
+    highlighted: true
+  });
+  saveState();
+  renderMessages();
+
+  // Scroll + pulse
+  setTimeout(() => {
+    const container = document.getElementById('chatMessages');
+    container.scrollTop = container.scrollHeight;
+  }, 100);
+}
+
+function pushLearnFormatChecklist() {
+  state.messages.C.push({
+    role: 'ai',
+    name: 'Mon Copilote',
+    type: 'checklist',
+    html: '<p>Вот 6 правил которые я извлёк из ваших правок. Снимите галочки у того что не нужно.</p>',
+    rules: EXTRACTION_CANDIDATES.map(r => ({ ...r })),
+  });
+  saveState();
+  renderMessages();
+}
+
+function pushLearnFormatConfirmed(count) {
+  state.messages.C.push({
+    role: 'ai',
+    type: 'system',
+    text: `✓ Готово. ${count} правил применено — следующий CRO будет в вашем стиле.`,
+  });
+  state.learnFormatCompleted = true;
+  state.rulesApplied = true;
+  state.rules.forEach(r => r.pending = false);
+  saveState();
+  renderMessages();
+  renderStateC();
+}
+
+window.handleChatAction = function(action, messageIndex) {
+  if (action === 'showChecklist') {
+    // Remove trigger, show typing, then checklist
+    state.messages.C.splice(messageIndex, 1);
+    saveState();
+    renderMessages();
+    showTypingInChat();
+    setTimeout(() => {
+      hideTypingInChat();
+      pushLearnFormatChecklist();
+    }, 900);
+  } else if (action === 'dismissLearn') {
+    state.messages.C.splice(messageIndex, 1);
+    state.learnFormatTriggered = false;
+    saveState();
+    renderMessages();
+    notifyAction('Напомню позже');
+  } else if (action === 'applyRules') {
+    const checklistMsg = state.messages.C.find(m => m.type === 'checklist');
+    if (checklistMsg) {
+      const selected = checklistMsg.rules.filter(r => r.checked);
+      // Remove checklist
+      state.messages.C = state.messages.C.filter(m => m.type !== 'checklist');
+      // Update state rules
+      state.rules = selected.map(r => ({ id: r.id, text: r.text, enabled: true, pending: false }));
+      saveState();
+      renderMessages();
+      showTypingInChat();
+      setTimeout(() => {
+        hideTypingInChat();
+        pushLearnFormatConfirmed(selected.length);
+      }, 700);
+    }
+  } else if (action === 'cancelChecklist') {
+    state.messages.C = state.messages.C.filter(m => m.type !== 'checklist');
+    saveState();
+    renderMessages();
+    notifyAction('Отменено');
+  }
+};
+
+window.toggleChecklistItem = function(ruleId) {
+  const checklistMsg = state.messages.C.find(m => m.type === 'checklist');
+  if (!checklistMsg) return;
+  const rule = checklistMsg.rules.find(r => r.id === ruleId);
+  if (rule) {
+    rule.checked = !rule.checked;
+    saveState();
+    renderMessages();
+  }
+};
+
+// ============================================================
+// MESSAGE RENDERING
+// ============================================================
 function renderMessages() {
   const container = document.getElementById('chatMessages');
   container.innerHTML = '';
 
-  const msgs = state.messages[state.currentState];
+  const msgs = state.messages[state.currentState] || [];
 
   if (msgs.length > 0) {
     const divider = document.createElement('div');
@@ -1726,34 +2422,112 @@ function renderMessages() {
     container.appendChild(divider);
   }
 
-  msgs.forEach(msg => {
-    const el = document.createElement('div');
-    if (msg.role === 'ai') {
-      el.className = 'msg-ai';
-      el.innerHTML = `
-        <div class="msg-ai-avatar"><i data-lucide="sparkles"></i></div>
-        <div class="msg-ai-content">
-          <div class="msg-ai-name">${escapeHtml(msg.name || 'Mon Copilote')}</div>
-          <div class="msg-ai-bubble">${msg.html}</div>
-          <div class="msg-ai-time">${escapeHtml(msg.time || 'Сейчас')}</div>
-        </div>
-      `;
-    } else {
-      el.className = 'msg-user';
-      el.innerHTML = `
-        <div>
-          <div class="msg-user-bubble">${escapeHtml(msg.text)}</div>
-          <div class="msg-user-time">${escapeHtml(msg.time || 'Сейчас')}</div>
-        </div>
-      `;
-    }
-    container.appendChild(el);
+  msgs.forEach((msg, idx) => {
+    const el = buildMessageElement(msg, idx);
+    if (el) container.appendChild(el);
   });
 
   // Scroll to bottom
-  container.scrollTop = container.scrollHeight;
+  setTimeout(() => {
+    container.scrollTop = container.scrollHeight;
+  }, 50);
+
+  lucide.createIcons();
 }
 
+function buildMessageElement(msg, idx) {
+  const el = document.createElement('div');
+
+  if (msg.type === 'system') {
+    el.className = 'msg-system';
+    el.innerHTML = `<i data-lucide="check-circle"></i><span>${escapeHtml(msg.text)}</span>`;
+    return el;
+  }
+
+  if (msg.role === 'ai') {
+    el.className = 'msg-ai';
+    let bubbleContent = msg.html || '';
+
+    if (msg.type === 'trigger' && msg.actions) {
+      const actionsHtml = msg.actions.map(a => `
+        <button class="msg-action-btn ${a.primary ? 'primary' : ''}" onclick="handleChatAction('${a.action}', ${idx})">
+          ${escapeHtml(a.label)}
+        </button>
+      `).join('');
+      bubbleContent += `<div class="msg-actions">${actionsHtml}</div>`;
+      bubbleContent += `<button class="msg-action-btn subtle" onclick="handleChatAction('dismissLearn', ${idx})">Больше не предлагать</button>`;
+    }
+
+    if (msg.type === 'checklist' && msg.rules) {
+      const selectedCount = msg.rules.filter(r => r.checked).length;
+      const rulesHtml = msg.rules.map(r => `
+        <div class="msg-rule ${r.checked ? 'checked' : ''}" onclick="toggleChecklistItem('${r.id}')">
+          <div class="msg-rule-checkbox"><i data-lucide="check"></i></div>
+          <div class="msg-rule-text">
+            ${escapeHtml(r.text)}
+            <div class="msg-rule-meta">${escapeHtml(r.meta)}</div>
+          </div>
+        </div>
+      `).join('');
+      bubbleContent += `<div class="msg-checklist">${rulesHtml}</div>`;
+      bubbleContent += `
+        <div class="msg-actions">
+          <button class="msg-action-btn primary" onclick="handleChatAction('applyRules')">
+            Применить ${selectedCount} правил
+          </button>
+          <button class="msg-action-btn" onclick="handleChatAction('cancelChecklist')">Отмена</button>
+        </div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="msg-ai-avatar"><i data-lucide="sparkles"></i></div>
+      <div class="msg-ai-content">
+        <div class="msg-ai-name">${escapeHtml(msg.name || 'Mon Copilote')}</div>
+        <div class="msg-ai-bubble ${msg.highlighted ? 'highlighted' : ''}">${bubbleContent}</div>
+      </div>
+    `;
+    return el;
+  }
+
+  if (msg.role === 'user') {
+    el.className = 'msg-user';
+    el.innerHTML = `<div class="msg-user-bubble">${escapeHtml(msg.text)}</div>`;
+    return el;
+  }
+
+  return null;
+}
+
+function showTypingInChat() {
+  const container = document.getElementById('chatMessages');
+  const el = document.createElement('div');
+  el.className = 'msg-ai';
+  el.id = 'typingInChat';
+  el.innerHTML = `
+    <div class="msg-ai-avatar"><i data-lucide="sparkles"></i></div>
+    <div class="msg-ai-content">
+      <div class="msg-ai-name">Mon Copilote</div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  lucide.createIcons();
+}
+
+function hideTypingInChat() {
+  const el = document.getElementById('typingInChat');
+  if (el) el.remove();
+}
+
+// ============================================================
+// CHIPS + INPUT
+// ============================================================
 function renderChips() {
   const container = document.getElementById('chatChips');
   container.innerHTML = '';
@@ -1762,22 +2536,16 @@ function renderChips() {
     const btn = document.createElement('button');
     btn.className = 'chat-chip';
     btn.innerHTML = `<i data-lucide="${chip.icon}"></i><span>${escapeHtml(chip.text)}</span>`;
-    btn.addEventListener('click', () => {
-      sendUserMessage(chip.text);
-    });
+    btn.addEventListener('click', () => sendUserMessage(chip.text));
     container.appendChild(btn);
   });
 }
 
-// ============================================================
-// CHAT INPUT
-// ============================================================
 const chatInput = document.getElementById('chatInput');
 const chatSend = document.getElementById('chatSend');
 
 chatInput.addEventListener('input', () => {
   chatSend.disabled = chatInput.value.trim().length === 0;
-  // Auto-resize
   chatInput.style.height = 'auto';
   chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
 });
@@ -1804,122 +2572,188 @@ chatSend.addEventListener('click', () => {
 });
 
 function sendUserMessage(text) {
-  // Add user message
-  state.messages[state.currentState].push({
-    role: 'user',
-    text: text,
-    time: 'Сейчас',
-  });
+  state.messages[state.currentState].push({ role: 'user', text: text });
   saveState();
   renderMessages();
 
-  // Simulate typing + AI response
-  showTypingIndicator();
+  showTypingInChat();
   setTimeout(() => {
-    hideTypingIndicator();
-    const response = generateAIResponse(text);
+    hideTypingInChat();
     state.messages[state.currentState].push({
       role: 'ai',
       name: 'Mon Copilote',
-      time: 'Сейчас',
-      html: response,
+      html: generateAIResponse(text),
     });
     saveState();
     renderMessages();
-    lucide.createIcons();
-  }, 1200 + Math.random() * 600);
-}
-
-function showTypingIndicator() {
-  const container = document.getElementById('chatMessages');
-  const el = document.createElement('div');
-  el.className = 'msg-ai';
-  el.id = 'typingIndicator';
-  el.innerHTML = `
-    <div class="msg-ai-avatar"><i data-lucide="sparkles"></i></div>
-    <div class="msg-ai-content">
-      <div class="msg-ai-name">Mon Copilote</div>
-      <div class="typing-indicator">
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
-      </div>
-    </div>
-  `;
-  container.appendChild(el);
-  container.scrollTop = container.scrollHeight;
-  lucide.createIcons();
-}
-
-function hideTypingIndicator() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
+  }, 900 + Math.random() * 500);
 }
 
 function generateAIResponse(query) {
   const q = query.toLowerCase();
-  const s = state.currentState;
-
-  // Contextual mock responses
   if (q.includes('струк') || q.includes('улучш')) {
-    return `<p>Применил вашу стандартную структуру:</p><ul><li>Indication — перенёс наверх</li><li>Examen clinique — выделил в отдельный блок</li><li>Suites opératoires — добавил как финальную секцию</li></ul><p style="margin-top: 6px;"><em>Проверьте раздел «Обсуждение» — confidence там только 74%.</em></p>`;
+    return '<p>Применил вашу стандартную структуру: indication → geste → suites opératoires. Проверьте секцию «Обсуждение» — там confidence только 74%.</p>';
   }
   if (q.includes('короч') || q.includes('сократ')) {
-    return `<p>Сократил длинные предложения до ~14 слов в среднем. Удалил избыточные повторы. Основная информация сохранена.</p>`;
+    return '<p>Сократил предложения до ~14 слов в среднем. Удалил избыточные повторы.</p>';
   }
-  if (q.includes('правил') || q.includes('прим')) {
-    return `<p>Применил все 5 ваших правил:</p><ul><li>«patient» не «malade» — 7 замен</li><li>Structure indication → geste → suites ✓</li><li>«Antécédents» секция опущена (не релевантна)</li><li>Подпись «Dr Brassart, Chir. Orth.» в конце ✓</li><li>Короткие предложения применены</li></ul>`;
+  if (q.includes('похож')) {
+    return '<p>Нашёл 3 похожих CRO:</p><ul><li>Arthroscopie coiffe — Roux (25.03)</li><li>Arthroscopie coiffe — Lefèvre (старый)</li><li>Tendinopathie — Moreau</li></ul><p style="margin-top: 6px;"><em>Reference only.</em></p>';
   }
   if (q.includes('флаг') || q.includes('красн')) {
-    return `<p>Я не ставлю диагнозы — это ваша зона. Но из брифа выделил данные, которые обычно требуют внимания:</p><ul><li>Ночная боль (присутствует)</li><li>8 месяцев длительности</li><li>Резистентность к консервативному лечению</li><li>Профессия с физической нагрузкой</li></ul><p style="margin-top: 6px;"><em>Ориентируйтесь на клинику — это только агрегация из анкеты.</em></p>`;
+    return '<p>Из анкеты я выделил:</p><ul><li>Ночная боль</li><li>8 месяцев длительности</li><li>Резистентность к консервативному лечению</li></ul><p style="margin-top: 6px;"><em>Я не ставлю диагнозы — ориентируйтесь на клинику.</em></p>';
   }
-  if (q.includes('похож') || q.includes('прошл')) {
-    return `<p>Нашёл 3 похожих CRO у вас за последние 30 дней:</p><ul><li><strong>Arthroscopie coiffe — Roux</strong> (25.03.2026)</li><li><strong>Arthroscopie coiffe — старый Lefèvre</strong> (08.04.2026) · ⭐ golden example</li><li><strong>Tendinopathie — Moreau</strong> (03.04.2026)</li></ul><p style="margin-top: 6px;"><em>Reference only — не recommendation.</em></p>`;
-  }
-  if (q.includes('письм') || q.includes('courrier')) {
-    return `<p>Courrier MT готов. Адресован médecin traitant пациента (Dr. Martinez). Автоматически применил ваш стандартный формат «formel». Проверьте приветствие и заключение перед отправкой.</p>`;
-  }
-  if (q.includes('pdf') || q.includes('скач')) {
-    return `<p>Пакет документов собран:</p><ul><li>CRO · 2 стр.</li><li>Courrier MT · 1 стр.</li><li>Ordonnance · 1 стр.</li><li>Fiche kiné · 2 стр.</li></ul><p style="margin-top: 6px;">Начинаю скачивание ZIP… <em>(mock)</em></p>`;
-  }
-  if (q.includes('обсуд') || q.includes('важн')) {
-    return `<p>Перед консультацией я бы обратил внимание на:</p><ul><li>Импакт на работу — пациент инженер-строитель</li><li>Предпочтения по лечению — консервативное vs оперативное</li><li>Ожидания от реабилитации</li></ul>`;
-  }
-
-  // Default
-  return `<p>Понял вашу просьбу: «<em>${escapeHtml(query.slice(0, 60))}${query.length > 60 ? '…' : ''}</em>».</p><p style="margin-top: 6px;">Это mock-ответ — в реальном продукте я бы обработал запрос через ваши правила и примеры CRO и дал бы контекстное действие.</p>`;
+  return `<p>Понял: «<em>${escapeHtml(query.slice(0, 60))}</em>». Это mock-ответ — в реальном продукте я обработаю через ваши правила и примеры.</p>`;
 }
 
 // ============================================================
-// STATE SWITCHER
+// SETTINGS SCREEN
 // ============================================================
-document.querySelectorAll('.state-pill').forEach(btn => {
-  btn.addEventListener('click', () => {
-    switchState(btn.dataset.state);
-  });
-});
+function renderSettings() {
+  // Rules
+  const rulesContainer = document.getElementById('setRulesList');
+  rulesContainer.innerHTML = '';
+  document.getElementById('setRulesCount').textContent = state.rules.length;
 
-// Recording stop
-window.stopRecording = function() {
-  switchState('C');
-};
-
-window.switchState = switchState;
-
-// Settings — mock
-window.openSettings = function() {
-  alert('Настройки, Правила и «Что AURU знает обо мне» живут на отдельной странице /settings (как в production). В этом mockup не реализовано.');
-};
-
-// Reset
-document.getElementById('devReset').addEventListener('click', () => {
-  if (confirm('Сбросить состояние чата и истории?')) {
-    resetState();
+  if (state.rules.length === 0 || state.rules.every(r => r.pending)) {
+    rulesContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--color-text-tertiary); font-size: 12px; border: 1px dashed var(--color-border); border-radius: var(--radius-md);">Правил пока нет. Пройдите Learn Format на экране C (после 3-го подписанного CRO).</div>';
+  } else {
+    state.rules.filter(r => !r.pending).forEach(rule => {
+      const el = document.createElement('div');
+      el.className = 'set-rule' + (rule.enabled ? '' : ' disabled');
+      el.innerHTML = `
+        <button class="set-toggle ${rule.enabled ? '' : 'off'}" onclick="toggleRule('${rule.id}')"></button>
+        <div class="set-rule-text">${escapeHtml(rule.text)}</div>
+        <div class="set-rule-actions">
+          <button class="set-rule-btn" title="Изменить"><i data-lucide="edit-2"></i></button>
+          <button class="set-rule-btn" title="Удалить" onclick="deleteRule('${rule.id}')"><i data-lucide="trash-2"></i></button>
+        </div>
+      `;
+      rulesContainer.appendChild(el);
+    });
   }
+
+  // Examples
+  const examplesContainer = document.getElementById('setExamplesGrid');
+  examplesContainer.innerHTML = '';
+  EXAMPLES_DATA.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'set-example-card';
+    card.innerHTML = `
+      <div class="set-example-type">${escapeHtml(ex.type)}</div>
+      <div class="set-example-title">${escapeHtml(ex.title)}</div>
+      <div class="set-example-meta">${escapeHtml(ex.meta)}</div>
+    `;
+    examplesContainer.appendChild(card);
+  });
+
+  // Learned
+  const learnedContainer = document.getElementById('setLearnedList');
+  learnedContainer.innerHTML = '';
+  const categories = {};
+  LEARNED_DATA.forEach(l => {
+    if (!categories[l.category]) categories[l.category] = [];
+    categories[l.category].push(l);
+  });
+
+  Object.keys(categories).forEach(cat => {
+    const header = document.createElement('div');
+    header.className = 'set-learned-category';
+    header.textContent = cat;
+    learnedContainer.appendChild(header);
+    categories[cat].forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'set-learned-item' + (item.badgeKind === 'guard' ? ' hard-guard' : '');
+      const badgeClass = item.badgeKind === 'guard' ? 'set-guard-badge' : 'set-fact-badge';
+      el.innerHTML = `
+        <div class="set-learned-fact">
+          ${escapeHtml(item.fact)}
+          <span class="${badgeClass}">${escapeHtml(item.badge)}</span>
+        </div>
+        <div class="set-learned-actions">
+          ${item.badgeKind === 'guard'
+            ? '<button class="set-learned-btn" onclick="notifyAction(\'⚠ Требуется двойное подтверждение — CCAM раздел обязателен\')">Двойное подтверждение</button>'
+            : '<button class="set-learned-btn">Изменить</button><button class="set-learned-btn" onclick="notifyAction(\'Забыто\')">Забыть</button>'
+          }
+        </div>
+      `;
+      learnedContainer.appendChild(el);
+    });
+  });
+
+  lucide.createIcons();
+}
+
+window.toggleRule = function(id) {
+  const rule = state.rules.find(r => r.id === id);
+  if (rule) {
+    rule.enabled = !rule.enabled;
+    saveState();
+    renderSettings();
+    notifyAction(rule.enabled ? 'Правило включено' : 'Правило выключено');
+  }
+};
+
+window.deleteRule = function(id) {
+  state.rules = state.rules.filter(r => r.id !== id);
+  saveState();
+  renderSettings();
+  notifyAction('Правило удалено');
+};
+
+// ============================================================
+// DAY 1 MIC
+// ============================================================
+const micHero = document.getElementById('micHero');
+const recStatus = document.getElementById('recStatus');
+let recording = false;
+
+micHero.addEventListener('click', () => {
+  if (recording) return;
+  recording = true;
+  micHero.classList.add('recording');
+  recStatus.classList.add('visible');
+  setTimeout(() => {
+    micHero.classList.remove('recording');
+    recStatus.classList.remove('visible');
+    recording = false;
+    notifyAction('Транскрипция готова');
+    setTimeout(() => showState('A'), 400);
+  }, 1800);
 });
 
 // ============================================================
-// WAVEFORM animation for state B
+// DEV BAR
+// ============================================================
+document.querySelectorAll('.dev-btn[data-state]').forEach(btn => {
+  btn.addEventListener('click', () => showState(btn.dataset.state));
+});
+
+document.querySelectorAll('.state-pill').forEach(btn => {
+  btn.addEventListener('click', () => showState(btn.dataset.state));
+});
+
+document.getElementById('settingsBtn').addEventListener('click', () => showState('settings'));
+
+document.getElementById('devReset').addEventListener('click', () => {
+  if (confirm('Сбросить всё состояние mockup-а?')) resetState();
+});
+
+// Trigger Learn Format for demo
+document.getElementById('devLearnTrigger').addEventListener('click', () => {
+  if (state.learnFormatCompleted) {
+    notifyAction('Learn Format уже пройден. Сбросьте состояние чтобы повторить.');
+    return;
+  }
+  state.editCount = 3;
+  state.learnFormatTriggered = true;
+  saveState();
+  showState('C');
+  setTimeout(() => pushLearnFormatTrigger(), 400);
+});
+
+// ============================================================
+// Waveform state B
 // ============================================================
 function buildWaveform() {
   const wave = document.getElementById('waveform');
@@ -1928,42 +2762,39 @@ function buildWaveform() {
   for (let i = 0; i < 28; i++) {
     const bar = document.createElement('div');
     bar.className = 'waveform-bar';
-    const delay = (i * 0.06).toFixed(2);
-    const duration = (1.0 + (i % 5) * 0.15).toFixed(2);
-    bar.style.animationDelay = delay + 's';
-    bar.style.animationDuration = duration + 's';
+    bar.style.animationDelay = (i * 0.06).toFixed(2) + 's';
+    bar.style.animationDuration = (1.0 + (i % 5) * 0.15).toFixed(2) + 's';
     wave.appendChild(bar);
   }
 }
 
-// Recording duration counter
-let recTimer = null;
-function startRecTimer() {
-  if (recTimer) return;
-  let seconds = 107;
-  const el = document.getElementById('recDuration');
-  recTimer = setInterval(() => {
-    if (state.currentState !== 'B') {
-      clearInterval(recTimer);
-      recTimer = null;
-      return;
-    }
-    seconds++;
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    el.textContent = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }, 1000);
-}
-
-// Listen for state change to start rec timer
-const origSwitchState = switchState;
-window.switchState = function(newState) {
-  origSwitchState(newState);
+// Hook state change for B
+const origShowState = showState;
+window.showState = function(newState) {
+  origShowState(newState);
   if (newState === 'B') {
     buildWaveform();
-    startRecTimer();
   }
 };
+
+// ============================================================
+// NOTIFY
+// ============================================================
+function notifyAction(text) {
+  // Simple floating notice
+  let n = document.getElementById('floatingNotice');
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'floatingNotice';
+    n.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#1D1D1F;color:#FFF;border-radius:9999px;font-size:12px;font-weight:500;z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,0.2);pointer-events:none;opacity:0;transition:opacity 0.2s;';
+    document.body.appendChild(n);
+  }
+  n.textContent = text;
+  n.style.opacity = '1';
+  clearTimeout(n._t);
+  n._t = setTimeout(() => { n.style.opacity = '0'; }, 2500);
+}
+window.notifyAction = notifyAction;
 
 // ============================================================
 // UTILS
@@ -1984,12 +2815,11 @@ seedMessages();
 render();
 lucide.createIcons();
 
-// Welcome hint
 if (!localStorage.getItem(STORAGE_KEY + '_welcomed')) {
   setTimeout(() => {
-    chatInput.placeholder = 'Попробуйте: «улучши структуру» или выберите подсказку ↑';
+    notifyAction('Нажмите ✨ Trigger Learn в dev-bar для демо чат-обучения');
     localStorage.setItem(STORAGE_KEY + '_welcomed', '1');
-  }, 600);
+  }, 800);
 }
 </script>
 
